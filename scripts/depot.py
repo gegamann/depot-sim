@@ -12,7 +12,7 @@ Optional: --by claude   (wer den Auftrag gegeben hat)
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, date
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
@@ -73,8 +73,53 @@ def save(path, obj):
 
 
 def new_depot(start=10000.0):
-    return {"start": float(start), "fee": 1.0, "cash": float(start),
-            "created": now().strftime("%Y-%m-%d"), "positions": {}, "trades": []}
+    return {"setup": False, "start": float(start), "deposits": float(start), "fee": 1.0, "cash": float(start),
+            "created": now().strftime("%Y-%m-%d"), "positions": {}, "trades": [],
+            "plan": {"rate": 0, "day": 1, "alloc": [], "next": None}}
+
+
+def add_month(d, day):
+    y, m = d.year + (d.month // 12), d.month % 12 + 1
+    import calendar
+    return date(y, m, min(day, calendar.monthrange(y, m)[1]))
+
+
+def buy(depot, sym, q, amount, fee, by):
+    shares = amount / q["price"]
+    p = depot["positions"].setdefault(sym, {"name": q["name"], "shares": 0.0, "invested": 0.0, "fees": 0.0})
+    p["shares"] = round(p["shares"] + shares, 8)
+    p["invested"] = round(p["invested"] + amount, 2)
+    p["fees"] = round(p.get("fees", 0) + fee, 2)
+    depot["cash"] = round(depot["cash"] - amount - fee, 2)
+    depot["trades"].append({"date": now().strftime("%Y-%m-%d %H:%M"), "side": "buy", "symbol": sym, "name": q["name"],
+                            "eur": round(amount, 2), "shares": round(shares, 8), "price": round(q["price"], 4),
+                            "fee": fee, "by": by})
+    return shares
+
+
+def run_plan(depot, quotes):
+    """Sparplan ausfuehren, wenn faellig (auch mehrere Monate nachholen)."""
+    plan = depot.get("plan") or {}
+    msgs = []
+    if not depot.get("setup") or not plan.get("next") or plan.get("rate", 0) <= 0:
+        return msgs
+    today = now().date()
+    nxt = date.fromisoformat(plan["next"])
+    while nxt <= today:
+        rate = float(plan["rate"])
+        depot["cash"] = round(depot["cash"] + rate, 2)
+        depot["deposits"] = round(depot.get("deposits", depot["start"]) + rate, 2)
+        depot["trades"].append({"date": now().strftime("%Y-%m-%d %H:%M"), "side": "in", "symbol": "", "name": "Sparrate eingezahlt",
+                                "eur": rate, "shares": 0, "price": 0, "fee": 0, "by": "sparplan"})
+        for a in plan.get("alloc", []):
+            amt = round(rate * float(a["pct"]) / 100, 2)
+            q = quotes.get(a["s"])
+            if amt > 0 and q and amt <= depot["cash"] + 1e-9:
+                buy(depot, a["s"], q, amt, 0.0, "sparplan")
+        msgs.append(f"Sparplan {nxt}: {rate:.2f} EUR")
+        nxt = add_month(nxt, int(plan.get("day", 1)))
+    plan["next"] = nxt.isoformat()
+    return msgs
 
 
 _fx = {}
@@ -111,7 +156,8 @@ def quote(sym):
     closes = [float(x) for x in h["Close"].dropna()]
     price = closes[-1] / div / rate
     prev = (closes[-2] / div / rate) if len(closes) > 1 else price
-    name = NICE_NAMES.get(sym) or m.get("longName") or m.get("shortName") or sym
+    cat = {c["s"]: c["n"] for c in load(DATA / "catalog.json", [])}
+    name = cat.get(sym) or NICE_NAMES.get(sym) or m.get("longName") or m.get("shortName") or sym
     return {"name": name, "type": m.get("instrumentType", ""), "currency": cur,
             "price": round(price, 6), "prev": round(prev, 6)}
 
@@ -123,6 +169,9 @@ def resolve(query):
         raise RuntimeError("Kein Name angegeben")
     if q.lower() in ALIASES:
         return ALIASES[q.lower()]
+    for c in load(DATA / "catalog.json", []):
+        if q.lower() in (c["n"].lower(), c["k"].lower(), c["s"].lower()):
+            return c["s"]
     up = q.upper()
     isin = bool(ISIN_RE.match(up))
     # Direktes Kuerzel probieren (z.B. AAPL, SAP.DE, BTC-EUR)
@@ -176,12 +225,7 @@ def order(depot, prices, text, by):
         q = quote(sym)
         if amount + fee > depot["cash"] + 1e-9:
             raise RuntimeError(f"Zu wenig Geld. Frei: {depot['cash']:.2f} EUR (plus 1 EUR Gebuehr)")
-        shares = amount / q["price"]
-        p = pos.setdefault(sym, {"name": q["name"], "shares": 0.0, "invested": 0.0, "fees": 0.0})
-        p["shares"] = round(p["shares"] + shares, 8)
-        p["invested"] = round(p["invested"] + amount, 2)
-        p["fees"] = round(p.get("fees", 0) + fee, 2)
-        depot["cash"] = round(depot["cash"] - amount - fee, 2)
+        shares = buy(depot, sym, q, amount, fee, by)
         msg = f"Gekauft: {q['name']} ({sym}) fuer {amount:.2f} EUR, {shares:.6f} Stueck zu {q['price']:.2f} EUR. Gebuehr 1 EUR."
     else:
         sym = resolve(parts[2])
@@ -209,31 +253,60 @@ def order(depot, prices, text, by):
         msg = (f"Verkauft: {q['name']} ({sym}) fuer {amount:.2f} EUR, {shares:.6f} Stueck zu {q['price']:.2f} EUR. "
                f"Gewinn/Verlust: {gain:+.2f} EUR. Gebuehr 1 EUR.")
 
-    depot["trades"].append({
-        "date": now().strftime("%Y-%m-%d %H:%M"), "side": "buy" if side == "KAUF" else "sell",
-        "symbol": sym, "name": q["name"], "eur": round(amount, 2), "shares": round(shares, 8),
-        "price": round(q["price"], 4), "fee": fee, "by": by})
+    if side == "VERKAUF":
+        depot["trades"].append({
+            "date": now().strftime("%Y-%m-%d %H:%M"), "side": "sell",
+            "symbol": sym, "name": q["name"], "eur": round(amount, 2), "shares": round(shares, 8),
+            "price": round(q["price"], 4), "fee": fee, "by": by})
     prices.setdefault("quotes", {})[sym] = q
     return msg
 
 
+def batch_quotes(cat):
+    """Kurse fuer viele Kuerzel auf einmal (Katalog)."""
+    syms = [c["s"] for c in cat]
+    df = yf.download(syms, period="7d", group_by="ticker", progress=False, auto_adjust=False, threads=True)
+    out = {}
+    for c in cat:
+        try:
+            closes = [float(x) for x in df[c["s"]]["Close"].dropna()]
+            if not closes:
+                continue
+            rate = eur_rate(c.get("cur") or "EUR")
+            price = closes[-1] / rate
+            prev = closes[-2] / rate if len(closes) > 1 else price
+            out[c["s"]] = {"name": c["n"], "type": c["c"], "currency": c.get("cur"), "price": round(price, 6), "prev": round(prev, 6)}
+        except Exception:
+            pass
+    return out
+
+
 def update(depot, prices, history):
-    quotes, errors = {}, []
-    for sym in list(depot["positions"]):
+    errors = []
+    cat = load(DATA / "catalog.json", [])
+    quotes = batch_quotes(cat) if cat else {}
+    need = set(depot["positions"]) | {a["s"] for a in (depot.get("plan") or {}).get("alloc", [])}
+    for sym in need - set(quotes):
         try:
             quotes[sym] = quote(sym)
         except Exception as e:  # alten Kurs behalten
             errors.append(f"{sym}: {e}")
             if sym in prices.get("quotes", {}):
                 quotes[sym] = prices["quotes"][sym]
+    plan_msgs = run_plan(depot, quotes)
     prices["quotes"] = quotes
     prices["updated"] = now().strftime("%Y-%m-%d %H:%M")
     prices["errors"] = errors
     total = depot["cash"] + sum(p["shares"] * quotes[s]["price"] for s, p in depot["positions"].items() if s in quotes)
     day = now().strftime("%Y-%m-%d")
     history = [h for h in history if h["d"] != day]
-    history.append({"d": day, "v": round(total, 2)})
-    return history, f"Aktualisiert. Depotwert: {total:.2f} EUR" + (f" (Fehler: {'; '.join(errors)})" if errors else "")
+    history.append({"d": day, "v": round(total, 2), "e": round(depot.get("deposits", depot["start"]), 2)})
+    msg = f"Aktualisiert. Depotwert: {total:.2f} EUR"
+    if plan_msgs:
+        msg += ". " + "; ".join(plan_msgs)
+    if errors:
+        msg += f" (Fehler: {'; '.join(errors)})"
+    return history, msg
 
 
 def main():

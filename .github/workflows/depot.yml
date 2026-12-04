@@ -2,8 +2,8 @@ name: Depot
 
 on:
   schedule:
-    - cron: "17 11 * * 1-5"   # mittags (Europa offen)
-    - cron: "43 21 * * *"     # abends (USA geschlossen), auch am Wochenende fuer Krypto
+    - cron: "17 7-21 * * 1-5"  # Mo-Fr stuendlich (Boersenzeiten)
+    - cron: "43 12,21 * * 0,6" # Wochenende 2x (Krypto)
   workflow_dispatch:
   issues:
     types: [opened]
@@ -30,29 +30,28 @@ jobs:
 
       - run: pip install -q yfinance
 
-      - name: Auftrag oder Update ausfuehren
-        id: run
+      - name: Ausfuehren und speichern
         env:
           TITLE: ${{ github.event.issue.title }}
           EVENT: ${{ github.event_name }}
         run: |
-          set +e
-          T=$(echo "$TITLE" | tr '[:lower:]' '[:upper:]')
-          if [ "$EVENT" = "issues" ] && { [[ "$T" == KAUF* ]] || [[ "$T" == VERKAUF* ]]; }; then
-            python scripts/depot.py order "$TITLE"
-          else
-            python scripts/depot.py update
-          fi
-          echo "code=$?" >> "$GITHUB_OUTPUT"
-
-      - name: Speichern
-        run: |
           git config user.name "depot-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet && exit 0
-          git commit -m "Depot: $(cat data/last_result.txt | head -c 120)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          T=$(echo "$TITLE" | tr '[:lower:]' '[:upper:]')
+          # Bis zu 4 Versuche: falls die Seite gleichzeitig etwas gespeichert hat
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            if [ "$EVENT" = "issues" ] && { [[ "$T" == KAUF* ]] || [[ "$T" == VERKAUF* ]]; }; then
+              python scripts/depot.py order "$TITLE" || true
+            else
+              python scripts/depot.py update || true
+            fi
+            git add data
+            git diff --cached --quiet && break
+            git commit -q -m "Depot: $(head -c 120 data/last_result.txt)"
+            git push -q origin HEAD:main && break
+            sleep $((i * 4))
+          done
 
       - name: Antwort ins Issue
         if: github.event_name == 'issues'

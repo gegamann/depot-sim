@@ -2,380 +2,799 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mein Depot</title>
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;
-  --blue:#0071e3;--up:#1a8f3c;--down:#d70015;--soft:#e8e8ed;
-  --r:22px;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --bg:#0a0a0c;--card:#16161a;--card2:#202027;--ink:#f4f4f6;--sub:#9a9aa3;--line:#2a2a31;
+  --acc:#6d8dff;--up:#2fd27a;--down:#ff5a5f;
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --safe:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--sub:#a1a1a6;--line:#38383a;
-  --blue:#2997ff;--up:#30d158;--down:#ff453a;--soft:#2c2c2e}}
-*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:19px/1.5 Inter,-apple-system,system-ui,Segoe UI,Roboto,sans-serif;
-  letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
-main{max-width:900px;margin:0 auto;padding:28px max(4vw,16px) 80px}
-h1,h2{margin:0;letter-spacing:-.03em;line-height:1.1}
-h2{font-size:30px;font-weight:700;margin:56px 0 18px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:24px;font-weight:700}
-.tag{font-size:15px;color:var(--sub);background:var(--soft);padding:6px 12px;border-radius:99px}
-.card{background:var(--card);border-radius:var(--r);padding:clamp(20px,4vw,32px);
-  box-shadow:0 2px 12px rgba(0,0,0,.04)}
-.hero{margin-top:20px}
-.label{color:var(--sub);font-size:17px;font-weight:500}
-.big{font-size:clamp(46px,11vw,84px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:8px 0 12px;
-  font-variant-numeric:tabular-nums;white-space:nowrap}
-.gain{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.5 Inter,-apple-system,system-ui,Segoe UI,Roboto,sans-serif;letter-spacing:-.01em;
+  overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.1}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .up{color:var(--up)}.down{color:var(--down)}
-.today{color:var(--sub);font-size:17px;margin-top:4px}
-.fig{position:relative;height:230px;margin-top:22px}
+.press{transition:transform .35s var(--spring)}
+.press:active{transform:scale(.95)}
+
+/* App-Rahmen */
+.app{max-width:640px;margin:0 auto;padding:16px 18px calc(110px + var(--safe))}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.bar h1{font-size:28px;font-weight:800}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.icon svg{width:22px;height:22px}
+.view{display:none}
+.view.on{display:block;animation:vin .5s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+
+/* Depot */
+.lbl{color:var(--sub);font-size:16px;font-weight:500}
+.total{font-size:clamp(44px,12vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:6px 0 8px}
+.gain{font-size:19px;font-weight:600}
+.tday{color:var(--sub);font-size:16px;margin-top:2px}
+.ranges{display:flex;gap:6px;margin:18px 0 6px}
+.ranges button{flex:1;min-height:40px;border-radius:12px;font-size:15px;font-weight:600;color:var(--sub)}
+.ranges button.on{background:var(--card2);color:var(--ink)}
+.fig{position:relative;height:200px;margin:6px 0 4px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.empty{display:grid;place-items:center;height:100%;color:var(--sub);font-size:17px;text-align:center;
-  border:2px dashed var(--line);border-radius:16px;padding:16px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
-.stat{background:var(--card);border-radius:18px;padding:16px 18px}
-.stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat span{font-size:15px;color:var(--sub)}
-@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}}
+.fig .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:16px;
+  border:1.5px dashed var(--line);border-radius:18px;padding:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tile{background:var(--card);border-radius:18px;padding:14px 16px}
+.tile b{display:block;font-size:20px;font-weight:700}
+.tile span{font-size:15px;color:var(--sub)}
+h2.sec{font-size:22px;font-weight:700;margin:30px 0 10px}
+
+/* Listen */
+.list{background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;
+  padding:14px 16px;border-bottom:1px solid var(--line);transition:background .2s}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--card2)}
+.logo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;letter-spacing:-.02em}
+.nm{font-weight:600;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb{color:var(--sub);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt{text-align:right}
+.rt b{display:block;font-size:17px;font-weight:700}
+.pill{display:inline-block;font-size:14px;font-weight:700;padding:2px 8px;border-radius:8px;margin-top:2px}
+.pill.up{background:rgba(47,210,122,.14)}.pill.down{background:rgba(255,90,95,.14)}
+.none{color:var(--sub);text-align:center;padding:26px 16px}
 
 /* Handeln */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;position:relative;margin-bottom:22px}
-.seg button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);
-  min-height:48px;border-radius:11px;cursor:pointer}
-.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--card);border-radius:11px;
-  box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .45s var(--spring)}
-.seg[data-side=sell] i{transform:translateX(100%)}
-label.f{display:block;font-weight:600;margin:18px 0 8px}
-input{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);
-  background:var(--bg);color:var(--ink);outline:none;transition:border-color .2s}
-input:focus{border-color:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{border:0;font:inherit;font-size:16px;font-weight:500;padding:10px 16px;min-height:44px;border-radius:99px;
-  background:var(--soft);color:var(--ink);cursor:pointer;transition:transform .35s var(--spring),background .2s}
-.chip[aria-pressed=true]{background:var(--blue);color:#fff}
-.sum{margin:22px 0 16px;font-size:18px;color:var(--sub);min-height:1.5em}
-.sum b{color:var(--ink)}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:16px;
-  background:var(--blue);color:#fff;font:inherit;font-size:20px;font-weight:700;text-decoration:none;cursor:pointer;
-  transition:transform .4s var(--spring),opacity .2s}
-.btn[aria-disabled=true]{opacity:.35;pointer-events:none}
-.btn.ghost{background:var(--soft);color:var(--ink);font-size:18px;min-height:52px}
-.chip:active,.btn:active,.seg button:active{transform:scale(.96)}
-.hint{font-size:16px;color:var(--sub);margin-top:14px}
-.pending{margin-top:16px;display:grid;gap:8px}
-.pend{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:17px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none;animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.25}}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px}
+.search input{width:100%;font-size:18px;padding:14px 16px 14px 48px;border-radius:16px;border:0;background:var(--card);outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9aa3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:16px center;background-size:22px}
+.search input:focus{box-shadow:0 0 0 2px var(--acc)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:0 16px;border-radius:99px;background:var(--card);font-size:16px;font-weight:600;
+  transition:transform .35s var(--spring),background .2s,color .2s}
+.chip.on{background:var(--ink);color:var(--bg)}
+.chip:active{transform:scale(.94)}
 
-/* Positionen */
-.list{display:grid;gap:12px}
-.pos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline}
-.pos .n{font-weight:700;font-size:20px;line-height:1.25}
-.pos .s{color:var(--sub);font-size:15px}
-.pos .v{font-weight:700;font-size:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pos .g{text-align:right;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}
-.bar b{display:block;height:100%;background:var(--blue);border-radius:9px;transform-origin:left;transform:scaleX(0);
-  transition:transform 1.1s var(--ease)}
-.trade{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.trade:last-child{border-bottom:0}
-.trade .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px}
-.ic.buy{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
-.ic.sell{background:color-mix(in srgb,var(--down) 15%,transparent);color:var(--down)}
-.trade .t{font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trade .d{color:var(--sub);font-size:15px}
-.trade .e{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.foot{margin-top:56px;display:grid;gap:10px;color:var(--sub);font-size:16px;text-align:center}
-.none{color:var(--sub);text-align:center;padding:20px}
+/* Sparplan */
+.card{background:var(--card);border-radius:20px;padding:20px}
+.big2{font-size:40px;font-weight:800;letter-spacing:-.04em}
+.alloc{display:grid;gap:14px;margin-top:6px}
+.al{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.meter{height:8px;border-radius:8px;background:var(--card2);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:8px}
 
-/* Apple-artiges Einblenden */
-.rv{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rv.in{opacity:1;transform:none}
+/* Knöpfe */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:18px;background:var(--acc);color:#fff;
+  font-size:19px;font-weight:700;text-decoration:none;transition:transform .35s var(--spring),opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--card2);color:var(--ink)}
+.btn.red{background:rgba(255,90,95,.14);color:var(--down)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btns{display:grid;gap:10px;margin-top:16px}
+.btns.two{grid-template-columns:1fr 1fr}
+
+/* Untere Leiste */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,10,12,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);padding-bottom:var(--safe)}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:grid;justify-items:center;gap:3px;padding:10px 0 12px;font-size:13px;font-weight:600;color:var(--sub);transition:color .2s}
+nav button svg{width:26px;height:26px;transition:transform .35s var(--spring)}
+nav button.on{color:var(--ink)}
+nav button:active svg{transform:scale(.85)}
+
+/* Bottom-Sheet */
+.shade{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.shade.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:640px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;
+  padding:10px 20px calc(24px + var(--safe));max-height:92vh;overflow-y:auto;transform:translateY(105%);transition:transform .5s var(--ease)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.sh-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center}
+.sh-head .logo{width:52px;height:52px;font-size:16px}
+.price{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:16px 0 0}
+.amt{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:20px 0 6px}
+.amt input{width:2.2ch;max-width:80vw;text-align:center;font-size:56px;font-weight:800;letter-spacing:-.04em;border:0;background:none;outline:none;padding:0}
+.amt span{font-size:40px;font-weight:800;color:var(--sub)}
+.info{color:var(--sub);font-size:16px;text-align:center;min-height:1.5em}
+.info.err{color:var(--down)}
+.qchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px}
+.done{text-align:center;padding:20px 0 6px}
+.check{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--up);display:grid;place-items:center;animation:pop .6s var(--spring)}
+.check svg{width:44px;height:44px}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.spin{width:44px;height:44px;margin:24px auto;border-radius:50%;border:4px solid var(--card2);border-top-color:var(--acc);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Start-Assistent (ganzer Bildschirm) */
+.ob{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+.ob.on{display:flex}
+.ob-top{max-width:640px;width:100%;margin:0 auto;padding:16px 20px 0;display:flex;align-items:center;gap:14px}
+.dots{flex:1;display:flex;gap:6px}
+.dots i{flex:1;height:5px;border-radius:5px;background:var(--card2);transition:background .4s}
+.dots i.on{background:var(--acc)}
+.ob-body{flex:1;overflow-y:auto;max-width:640px;width:100%;margin:0 auto;padding:28px 20px 20px}
+.ob-step{animation:sin .55s var(--ease)}
+@keyframes sin{from{opacity:0;transform:translateX(30px)}}
+.ob h2{font-size:clamp(32px,8vw,42px);font-weight:800;margin-bottom:10px}
+.ob p{color:var(--sub);margin:0 0 8px;font-size:18px}
+.ob-foot{max-width:640px;width:100%;margin:0 auto;padding:12px 20px calc(18px + var(--safe))}
+.hero-art{height:200px;margin:10px 0 26px}
+.days{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.step-list{counter-reset:s;display:grid;gap:14px;margin:18px 0}
+.step-list div{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;font-size:17px}
+.step-list div::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800}
+.field{width:100%;font-size:17px;padding:14px 16px;border-radius:14px;border:0;background:var(--card);outline:none;margin-top:6px}
+.field:focus{box-shadow:0 0 0 2px var(--acc)}
+.presets{display:grid;gap:10px;margin:16px 0}
+.preset{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:14px 16px;transition:transform .35s var(--spring),box-shadow .2s}
+.preset:active{transform:scale(.98)}
+.preset b{display:block;font-size:17px}.preset span{color:var(--sub);font-size:15px}
+.pct{display:flex;align-items:center;gap:6px}
+.pct button{width:40px;height:40px;border-radius:50%;background:var(--card2);font-size:22px;font-weight:700;line-height:1}
+.pct b{min-width:56px;text-align:center;font-size:18px}
+.sum{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding:14px 4px 0}
+.banner{background:var(--card);border-radius:16px;padding:14px 16px;margin:6px 0 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.banner span{font-size:16px}
+.banner button{flex:none;min-height:42px;padding:0 16px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe));z-index:70;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);
+  font-weight:600;padding:12px 18px;border-radius:14px;transition:opacity .3s,transform .4s var(--spring);pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important}
-  .rv{opacity:1;transform:none}.bar b{transform:scaleX(var(--w,0))}
+  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>Mein Depot</h1>
-    <span class="tag">Spielgeld, kein echtes Geld</span>
+
+<div class="app">
+  <div class="bar">
+    <h1 id="title">Depot</h1>
+    <button class="icon press" id="gear" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
   </div>
+  <div id="banner"></div>
 
-  <section class="card hero rv">
-    <div class="label">Depotwert</div>
-    <div class="big" id="total">…</div>
-    <div class="gain" id="gain">Lade Daten…</div>
-    <div class="today" id="today"></div>
-    <div class="fig" id="fig"></div>
-  </section>
-
-  <div class="stats rv">
-    <div class="stat"><span>Startgeld</span><b id="sStart">–</b></div>
-    <div class="stat"><span>Bargeld frei</span><b id="sCash">–</b></div>
-    <div class="stat"><span>In Wertpapieren</span><b id="sInv">–</b></div>
-  </div>
-
-  <h2 class="rv">Kaufen oder verkaufen</h2>
-  <section class="card rv">
-    <div class="seg" id="seg" data-side="buy" role="tablist">
-      <i></i>
-      <button type="button" data-side="buy" role="tab">Kaufen</button>
-      <button type="button" data-side="sell" role="tab">Verkaufen</button>
+  <!-- DEPOT -->
+  <section class="view on" id="v-depot">
+    <div class="lbl" style="margin-top:8px">Gesamtwert</div>
+    <div class="total num" id="total">…</div>
+    <div class="gain num" id="gain">Lade Daten…</div>
+    <div class="tday num" id="tday"></div>
+    <div class="ranges" id="ranges">
+      <button data-r="7">1W</button><button data-r="31" class="on">1M</button><button data-r="183">6M</button><button data-r="366">1J</button><button data-r="0">Max</button>
     </div>
-
-    <label class="f" for="what">Was?</label>
-    <input id="what" autocomplete="off" placeholder="Name, Kürzel oder ISIN">
-    <div class="chips" id="picks"></div>
-
-    <label class="f" for="amt">Wie viel Euro?</label>
-    <input id="amt" inputmode="decimal" autocomplete="off" placeholder="z. B. 500">
-    <div class="chips" id="amts"></div>
-
-    <div class="sum" id="sum"></div>
-    <a class="btn" id="go" target="_blank" rel="noopener" aria-disabled="true">Auftrag senden</a>
-    <div class="hint">GitHub öffnet sich. Dort unten auf <b>Create</b> drücken. Nach ca. <b>1 Minute</b> ist der Auftrag ausgeführt. Dann hier neu laden.</div>
-    <div class="pending" id="pending"></div>
+    <div class="fig" id="fig"></div>
+    <div class="tiles">
+      <div class="tile"><span>Bargeld</span><b class="num" id="tCash">–</b></div>
+      <div class="tile"><span>Eingezahlt</span><b class="num" id="tDep">–</b></div>
+    </div>
+    <h2 class="sec">Positionen</h2>
+    <div class="list" id="positions"></div>
   </section>
 
-  <h2 class="rv">Deine Positionen</h2>
-  <div class="list" id="positions"></div>
+  <!-- HANDELN -->
+  <section class="view" id="v-trade">
+    <div class="search">
+      <input id="q" type="search" placeholder="Name, Kürzel oder ISIN" autocomplete="off">
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="list" id="market"></div>
+  </section>
 
-  <h2 class="rv">Letzte Aufträge</h2>
-  <section class="card rv" id="trades"></section>
+  <!-- SPARPLAN -->
+  <section class="view" id="v-plan"></section>
 
-  <div class="foot">
-    <div id="upd"></div>
-    <a class="btn ghost" id="refresh" target="_blank" rel="noopener">Kurse jetzt holen</a>
-    <button class="btn ghost" type="button" onclick="location.reload()">Seite neu laden</button>
-    <div>Kurse von Yahoo Finance, leicht verzögert. 1 € Gebühr pro Auftrag. Keine Steuern, keine Dividenden.</div>
-  </div>
-</main>
+  <!-- AUFTRÄGE -->
+  <section class="view" id="v-orders">
+    <div class="list" id="orders"></div>
+  </section>
+</div>
+
+<nav><div class="in" id="nav">
+  <button data-v="depot" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>Depot</button>
+  <button data-v="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Handeln</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sparplan</button>
+  <button data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Aufträge</button>
+</div></nav>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="ob" id="ob"></div>
+<div class="toast" id="toast"></div>
 
 <script>
 {
 const REPO = "gegamann/depot-sim";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/data/`;
-const NEW_ISSUE = `https://github.com/${REPO}/issues/new`;
-
-const PICKS = [
-  ["MSCI World", "EUNL.DE"], ["All-World", "VWCE.DE"], ["S&P 500", "SXR8.DE"], ["Nasdaq 100", "EXXT.DE"],
-  ["Apple", "AAPL"], ["Nvidia", "NVDA"], ["Microsoft", "MSFT"], ["Tesla", "TSLA"], ["Amazon", "AMZN"],
-  ["SAP", "SAP.DE"], ["Rheinmetall", "RHM.DE"], ["Gold", "Gold"], ["Silber", "Silber"], ["Bitcoin", "Bitcoin"]
+const API = `https://api.github.com/repos/${REPO}/`;
+const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Depot-Seite&description=Kaufen%20auf%20der%20Depot-Seite&target_name=gegamann&expires_in=none&contents=write&issues=write";
+const CATS = [["Alle", ""], ["ETFs", "ETF"], ["Aktien", "Aktie"], ["Krypto", "Krypto"], ["Rohstoffe", "Rohstoff"]];
+const PRESETS = [
+  ["Ganz einfach", "100 % MSCI World", [["EUNL.DE", 100]]],
+  ["Welt + Schwellenländer", "70 % MSCI World, 30 % Emerging Markets", [["EUNL.DE", 70], ["IS3N.DE", 30]]],
+  ["Mit Tech-Schub", "60 % MSCI World, 30 % Nasdaq 100, 10 % Gold", [["EUNL.DE", 60], ["EXXT.DE", 30], ["4GLD.DE", 10]]],
+  ["Mutig", "50 % All-World, 25 % Nasdaq 100, 15 % Bitcoin, 10 % Gold", [["VWCE.DE", 50], ["EXXT.DE", 25], ["BTC-EUR", 15], ["4GLD.DE", 10]]]
 ];
-const AMTS = [50, 100, 250, 500, 1000];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur = v => v.toLocaleString("de-DE", {style:"currency", currency:"EUR"});
-const pct = v => (v >= 0 ? "+" : "") + v.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}) + " %";
-const sign = v => (v >= 0 ? "+" : "−") + eur(Math.abs(v));
-const cls = v => v >= 0 ? "up" : "down";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = v => (+v || 0).toLocaleString("de-DE", {style:"currency", currency:"EUR"});
+const eur0 = v => (+v || 0).toLocaleString("de-DE", {style:"currency", currency:"EUR", maximumFractionDigits:0});
+const z = v => Math.abs(v) < 0.005 ? 0 : v;
+const pct = v => (z(v) >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}) + " %";
+const sign = v => (z(v) >= 0 ? "+" : "−") + eur(Math.abs(v));
+const cls = v => z(v) >= 0 ? "up" : "down";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const stamp = () => { const d = new Date(); return today() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+const fmtDate = s => { const [d, t] = String(s).split(" "); const [y, m, dd] = d.split("-"); return `${dd}.${m}.${y}${t ? ", " + t : ""}`; };
+function parseEuro(s) {
+  s = String(s).replace(/[€\s]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const v = parseFloat(s);
+  return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+}
+let toastT;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2800); }
 
-let side = "buy", what = "", label = "", amt = "", depot = null, prices = null;
+let token = ""; try { token = localStorage.getItem("depot_token") || ""; } catch (e) {}
+let depot = null, sha = null, prices = {quotes:{}}, hist = [], catalog = [], range = 31, cat = "";
+const catBy = {};
 
-/* --- Daten laden --- */
-async function getJSON(name) {
+/* ---------- Logos ---------- */
+function logoText(sym, name) {
+  if (/-EUR$/.test(sym)) return sym.split("-")[0].slice(0, 3);
+  const c = catBy[sym];
+  const n = (c ? c.k : name || sym).replace(/[^A-Za-zÄÖÜäöü0-9& ]/g, " ").trim();
+  const w = n.split(/\s+/).filter(Boolean);
+  if (w.length > 1 && !/^\d/.test(w[1])) return (w[0][0] + w[1][0]).toUpperCase();
+  return n.slice(0, 2).toUpperCase();
+}
+function logoColor(sym) {
+  let h = 0; for (const ch of sym) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${h} 55% 42%)`;
+}
+const logo = (sym, name) => `<span class="logo" style="background:${logoColor(sym)}">${esc(logoText(sym, name))}</span>`;
+const nameOf = sym => (catBy[sym] && catBy[sym].n) || (depot && depot.positions[sym] && depot.positions[sym].name) || (prices.quotes[sym] && prices.quotes[sym].name) || sym;
+
+/* ---------- GitHub ---------- */
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path, {...opt, headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opt.body ? {"Content-Type": "application/json"} : {})}});
+  if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+function b64enc(str) { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }
+async function readFile(name) {
+  const r = await gh("contents/data/" + name + "?ref=main&t=" + Date.now());
+  return {data: JSON.parse(b64dec(r.content)), sha: r.sha};
+}
+async function writeFile(name, data, sha, msg) {
+  const r = await gh("contents/data/" + name, {method: "PUT", body: JSON.stringify({message: msg, content: b64enc(JSON.stringify(data, null, 1) + "\n"), sha, branch: "main"})});
+  return r.content.sha;
+}
+/* Depot ändern: frisch lesen, ändern, speichern (mit Wiederholung bei Konflikt) */
+async function mutate(fn, msg) {
+  for (let i = 0; i < 4; i++) {
+    const f = await readFile("depot.json");
+    const res = fn(f.data);
+    try {
+      sha = await writeFile("depot.json", f.data, f.sha, msg);
+      depot = f.data;
+      return res;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await new Promise(r => setTimeout(r, 800 * (i + 1)));
+    }
+  }
+  throw new Error("Speichern klappt gerade nicht. Gleich nochmal versuchen.");
+}
+
+/* ---------- Handelslogik (wie scripts/depot.py) ---------- */
+function doBuy(d, sym, q, amount, fee, by) {
+  if (amount + fee > d.cash + 1e-9) throw new Error(`Zu wenig Bargeld. Frei: ${eur(d.cash)}`);
+  const shares = amount / q.price;
+  const p = d.positions[sym] || (d.positions[sym] = {name: nameOf(sym), shares: 0, invested: 0, fees: 0});
+  p.shares = +(p.shares + shares).toFixed(8);
+  p.invested = +(p.invested + amount).toFixed(2);
+  p.fees = +((p.fees || 0) + fee).toFixed(2);
+  d.cash = +(d.cash - amount - fee).toFixed(2);
+  d.trades.push({date: stamp(), side: "buy", symbol: sym, name: p.name, eur: +amount.toFixed(2), shares: +shares.toFixed(8), price: +q.price.toFixed(4), fee, by});
+  return shares;
+}
+function doSell(d, sym, q, amount, fee, by) {
+  const p = d.positions[sym];
+  if (!p) throw new Error("Nicht im Depot");
+  const value = p.shares * q.price;
+  let shares;
+  if (amount === "all" || amount >= value - 0.01) { amount = value; shares = p.shares; } else shares = amount / q.price;
+  const cost = p.invested * shares / p.shares;
+  p.shares = +(p.shares - shares).toFixed(8);
+  p.invested = +(p.invested - cost).toFixed(2);
+  d.cash = +(d.cash + amount - fee).toFixed(2);
+  d.trades.push({date: stamp(), side: "sell", symbol: sym, name: p.name, eur: +amount.toFixed(2), shares: +shares.toFixed(8), price: +q.price.toFixed(4), fee, by});
+  if (p.shares <= 1e-7) delete d.positions[sym];
+  return {amount, gain: amount - cost};
+}
+function nextDate(day) {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const mk = (yy, mm) => { const last = new Date(yy, mm + 1, 0).getDate(); return new Date(yy, mm, Math.min(day, last)); };
+  let n = mk(y, m);
+  if (n <= d) n = mk(y, m + 1);
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+}
+
+/* ---------- Laden ---------- */
+async function getRaw(name) {
   const r = await fetch(RAW + name + "?t=" + Date.now(), {cache: "no-store"});
   if (!r.ok) throw new Error(name);
   return r.json();
 }
-
 async function load() {
   try {
-    [depot, prices] = await Promise.all([getJSON("depot.json"), getJSON("prices.json")]);
-    const hist = await getJSON("history.json").catch(() => []);
-    render(hist);
+    const [c, p, h] = await Promise.all([getRaw("catalog.json"), getRaw("prices.json"), getRaw("history.json").catch(() => [])]);
+    catalog = c; prices = p; hist = h;
+    for (const x of catalog) catBy[x.s] = x;
+    if (token) {
+      try { const f = await readFile("depot.json"); depot = f.data; sha = f.sha; }
+      catch (e) { if (e.status === 401) { setToken(""); toast("Schlüssel ungültig. Bitte neu verbinden."); } depot = await getRaw("depot.json"); }
+    } else depot = await getRaw("depot.json");
   } catch (e) {
-    $("gain").textContent = "Daten konnten nicht geladen werden. Später nochmal versuchen.";
-  }
-  loadPending();
-}
-
-function render(hist) {
-  const q = prices.quotes || {};
-  const rows = Object.entries(depot.positions).map(([sym, p]) => {
-    const k = q[sym] || {price: p.invested / p.shares, prev: p.invested / p.shares};
-    const val = p.shares * k.price;
-    return {sym, name: p.name, val, inv: p.invested, day: p.shares * (k.price - (k.prev ?? k.price))};
-  }).sort((a, b) => b.val - a.val);
-
-  const sec = rows.reduce((s, r) => s + r.val, 0);
-  const total = depot.cash + sec;
-  const g = total - depot.start;
-  const day = rows.reduce((s, r) => s + r.day, 0);
-
-  $("total").textContent = eur(total);
-  $("gain").className = "gain " + cls(g);
-  $("gain").textContent = `${sign(g)} (${pct(g / depot.start * 100)}) seit Start`;
-  $("today").textContent = rows.length ? `Seit letztem Handelstag: ${sign(day)}` : "";
-  $("sStart").textContent = eur(depot.start);
-  $("sCash").textContent = eur(depot.cash);
-  $("sInv").textContent = eur(sec);
-  $("upd").textContent = prices.updated ? `Kurse vom ${fmtDate(prices.updated)} Uhr` : "";
-
-  $("positions").innerHTML = rows.length ? rows.map(r => {
-    const gg = r.val - r.inv, share = total ? r.val / total : 0;
-    return `<div class="card pos rv">
-      <div><div class="n">${esc(r.name)}</div><div class="s">${esc(r.sym)} · gekauft für ${eur(r.inv)}</div></div>
-      <div><div class="v">${eur(r.val)}</div><div class="g ${cls(gg)}">${sign(gg)} · ${pct(r.inv ? gg / r.inv * 100 : 0)}</div></div>
-      <div class="bar"><b style="--w:${share}" data-w="${share}"></b></div>
-    </div>`;
-  }).join("") : `<div class="card none">Noch nichts gekauft. Leg oben los.</div>`;
-
-  const tr = [...depot.trades].reverse().slice(0, 25);
-  $("trades").innerHTML = tr.length ? tr.map(t => `<div class="trade">
-      <div class="ic ${t.side}">${t.side === "buy" ? "+" : "−"}</div>
-      <div><div class="t">${esc(t.name)}</div><div class="d">${t.side === "buy" ? "Kauf" : "Verkauf"} · ${esc(fmtDate(t.date))}${t.by === "claude" ? " · von Claude" : ""}</div></div>
-      <div class="e">${eur(+t.eur)}</div></div>`).join("") : `<div class="none">Noch keine Aufträge.</div>`;
-
-  drawChart(hist);
-  renderPicks();
-  observe();
-}
-
-function fmtDate(s) {
-  const [d, t] = String(s).split(" ");
-  const [y, m, dd] = d.split("-");
-  return `${dd}.${m}.${y}${t ? " " + t : ""}`;
-}
-
-/* --- Chart --- */
-function drawChart(hist) {
-  const fig = $("fig");
-  const pts = [{d: depot.created, v: depot.start}, ...hist.filter(h => h.d >= depot.created)];
-  const uniq = Object.values(Object.fromEntries(pts.map(p => [p.d, p])));
-  if (uniq.length < 2) {
-    fig.innerHTML = `<div class="empty">Der Verlauf erscheint, sobald es Kurse von mehreren Tagen gibt.</div>`;
+    $("gain").textContent = "Daten konnten nicht geladen werden.";
     return;
   }
+  renderAll();
+  if (!depot.setup) openOnboarding("new");
+}
+function setToken(t) { token = t; try { t ? localStorage.setItem("depot_token", t) : localStorage.removeItem("depot_token"); } catch (e) {} }
+
+/* ---------- Anzeige ---------- */
+function rowsNow() {
+  const q = prices.quotes || {};
+  return Object.entries(depot.positions).map(([s, p]) => {
+    const k = q[s] || {price: p.invested / p.shares, prev: p.invested / p.shares};
+    return {s, name: nameOf(s), shares: p.shares, val: p.shares * k.price, inv: p.invested, day: p.shares * (k.price - (k.prev ?? k.price))};
+  }).sort((a, b) => b.val - a.val);
+}
+function totals() {
+  const rows = rowsNow();
+  const sec = rows.reduce((a, r) => a + r.val, 0);
+  return {rows, sec, total: depot.cash + sec, dep: depot.deposits ?? depot.start, day: rows.reduce((a, r) => a + r.day, 0)};
+}
+function renderAll() { renderDepot(); renderMarket(); renderPlan(); renderOrders(); renderBanner(); }
+
+function renderBanner() {
+  $("banner").innerHTML = depot.setup && !token
+    ? `<div class="banner"><span>Zum Kaufen einmal den Schlüssel verbinden.</span><button class="press" id="bConnect">Verbinden</button></div>` : "";
+  const b = $("bConnect"); if (b) b.onclick = () => openOnboarding("token");
+}
+
+function renderDepot() {
+  const t = totals(), g = t.total - t.dep;
+  $("total").textContent = eur(t.total);
+  $("gain").className = "gain num " + cls(g);
+  $("gain").textContent = `${sign(g)} (${pct(t.dep ? g / t.dep * 100 : 0)}) gesamt`;
+  $("tday").textContent = t.rows.length ? `${depot.created === today() ? "" : "Heute " + sign(t.day) + " · "}Kurse vom ${fmtDate(prices.updated || "")} Uhr` : "";
+  $("tCash").textContent = eur(depot.cash);
+  $("tDep").textContent = eur(t.dep);
+  $("positions").innerHTML = t.rows.length ? t.rows.map(r => {
+    const gg = r.val - r.inv;
+    return `<button class="row" data-s="${esc(r.s)}">${logo(r.s, r.name)}
+      <div><div class="nm">${esc(r.name)}</div><div class="sb">Kaufwert ${eur(r.inv)}</div></div>
+      <div class="rt"><b class="num">${eur(r.val)}</b><span class="pill num ${cls(gg)}">${pct(r.inv ? gg / r.inv * 100 : 0)}</span></div></button>`;
+  }).join("") : `<div class="none">Noch keine Positionen.<div class="btns"><button class="btn press" id="goTrade">Jetzt handeln</button></div></div>`;
+  const gt = $("goTrade"); if (gt) gt.onclick = () => show("trade");
+  drawChart();
+}
+
+function drawChart() {
+  const fig = $("fig");
+  let pts = [{d: depot.created, v: depot.start, e: depot.start}, ...hist.filter(h => h.d >= depot.created)];
+  pts = Object.values(Object.fromEntries(pts.map(p => [p.d, p])));
+  if (range) { const c = new Date(Date.now() - range * 864e5); const cs = `${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,"0")}-${String(c.getDate()).padStart(2,"0")}`; const f = pts.filter(p => p.d >= cs); if (f.length >= 2) pts = f; }
+  if (pts.length < 2) { fig.innerHTML = `<div class="empty">Der Chart erscheint ab dem zweiten Tag.</div>`; return; }
   const draw = () => {
-    const W = fig.clientWidth, H = fig.clientHeight, pad = 8;
-    const vs = uniq.map(p => p.v);
-    let lo = Math.min(...vs), hi = Math.max(...vs);
+    const W = fig.clientWidth, H = fig.clientHeight, P = 6;
+    const vs = pts.map(p => p.v), es = pts.map(p => p.e ?? p.v);
+    let lo = Math.min(...vs, ...es), hi = Math.max(...vs, ...es);
     if (hi - lo < 1) { lo -= 1; hi += 1; }
-    const x = i => pad + i * (W - 2 * pad) / (uniq.length - 1);
-    const y = v => pad + (hi - v) * (H - 2 * pad - 24) / (hi - lo);
-    const line = uniq.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
-    const up = vs[vs.length - 1] >= depot.start;
-    const col = up ? "var(--up)" : "var(--down)";
-    const by = y(depot.start);
-    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-label="Verlauf des Depotwerts">
-      <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-      <line x1="0" x2="${W}" y1="${by}" y2="${by}" stroke="var(--line)" stroke-dasharray="4 6" stroke-width="1.5"/>
-      <path d="${line}L${x(uniq.length - 1)},${H - 24}L${x(0)},${H - 24}Z" fill="url(#gr)"/>
-      <path d="${line}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${x(uniq.length - 1)}" cy="${y(vs[vs.length - 1])}" r="5" fill="${col}"/>
-      <text x="0" y="${H - 2}" fill="var(--sub)" font-size="14">${esc(fmtDate(uniq[0].d))}</text>
-      <text x="${W}" y="${H - 2}" fill="var(--sub)" font-size="14" text-anchor="end">${esc(fmtDate(uniq[uniq.length - 1].d))}</text>
-    </svg>`;
+    const x = i => P + i * (W - 2 * P) / (pts.length - 1);
+    const y = v => P + (hi - v) * (H - 2 * P - 22) / (hi - lo);
+    const path = arr => arr.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    const col = vs[vs.length - 1] >= es[es.length - 1] ? "var(--up)" : "var(--down)";
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf des Depotwerts">
+      <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${path(es)}" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 6"/>
+      <path d="${path(vs)}L${x(pts.length - 1)},${H - 22}L${x(0)},${H - 22}Z" fill="url(#gr)"/>
+      <path d="${path(vs)}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(pts.length - 1)}" cy="${y(vs[vs.length - 1])}" r="5" fill="${col}"/>
+      <text x="0" y="${H - 2}" fill="var(--sub)" font-size="13">${esc(fmtDate(pts[0].d))}</text>
+      <text x="${W}" y="${H - 2}" fill="var(--sub)" font-size="13" text-anchor="end">${esc(fmtDate(pts[pts.length - 1].d))}</text></svg>`;
   };
   draw();
-  if (!window._ro) { window._ro = new ResizeObserver(draw); window._ro.observe(fig); }
+  if (!window._ro) { window._ro = new ResizeObserver(() => drawChart()); window._ro.observe(fig); }
 }
 
-/* --- Kaufen / Verkaufen --- */
-function renderPicks() {
-  const list = side === "buy"
-    ? PICKS
-    : Object.entries(depot ? depot.positions : {}).map(([s, p]) => [p.name.length > 26 ? s : p.name, s]);
-  $("picks").innerHTML = list.length ? list.map(([l, v]) =>
-    `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${what === v}">${esc(l)}</button>`).join("")
-    : `<span class="hint">Du hast noch nichts zum Verkaufen.</span>`;
-  const amts = side === "buy" ? AMTS.map(String) : [...AMTS.map(String), "alles"];
-  $("amts").innerHTML = amts.map(a =>
-    `<button type="button" class="chip" data-a="${a}" aria-pressed="${amt === a}">${a === "alles" ? "Alles" : a + " €"}</button>`).join("");
-  update();
+function marketRow(c) {
+  const q = prices.quotes[c.s];
+  const ch = q && q.prev ? (q.price / q.prev - 1) * 100 : null;
+  return `<button class="row" data-s="${esc(c.s)}">${logo(c.s, c.n)}
+    <div><div class="nm">${esc(c.n)}</div><div class="sb">${esc(c.c === "ETF" ? "ETF · " + c.k : c.s)}</div></div>
+    <div class="rt"><b class="num">${q ? eur(q.price) : "–"}</b>${ch === null ? "" : `<span class="pill num ${cls(ch)}">${pct(ch)}</span>`}</div></button>`;
+}
+function renderMarket() {
+  $("cats").innerHTML = CATS.map(([l, v]) => `<button class="chip${cat === v ? " on" : ""}" data-c="${v}">${l}</button>`).join("");
+  const q = $("q").value.trim().toLowerCase();
+  const list = catalog.filter(c => (!cat || c.c === cat) && (!q || (c.n + " " + c.k + " " + c.s).toLowerCase().includes(q)));
+  let html = list.map(marketRow).join("");
+  if (q) html += `<button class="row" data-free="${esc($("q").value.trim())}"><span class="logo" style="background:var(--card2)">?</span>
+    <div><div class="nm">„${esc($("q").value.trim())}“ überall suchen</div><div class="sb">Jede Aktie, jeder ETF oder Fonds · dauert ca. 1 Minute</div></div><div></div></button>`;
+  $("market").innerHTML = html || `<div class="none">Nichts gefunden.</div>`;
 }
 
-function update() {
-  const n = amt === "alles" ? "alles" : parseFloat(String(amt).replace(",", "."));
-  const ok = what.trim() && (n === "alles" || n > 0);
-  const go = $("go");
-  if (!ok) {
-    $("sum").textContent = "";
-    go.setAttribute("aria-disabled", "true");
-    go.removeAttribute("href");
+function renderPlan() {
+  const p = depot.plan || {rate: 0, alloc: []};
+  const sum = p.alloc.reduce((a, x) => a + x.pct, 0);
+  $("v-plan").innerHTML = `
+    <div class="card">
+      <div class="lbl">Sparrate</div>
+      <div class="big2 num">${eur(p.rate)}<span style="font-size:20px;color:var(--sub);font-weight:600"> / Monat</span></div>
+      <div class="lbl" style="margin-top:6px">${p.rate > 0 && p.next ? `Nächste Ausführung: ${esc(fmtDate(p.next))}` : "Kein Sparplan aktiv"}</div>
+    </div>
+    <h2 class="sec">Aufteilung</h2>
+    <div class="card"><div class="alloc">${p.alloc.length ? p.alloc.map(a => `<div class="al">${logo(a.s, nameOf(a.s))}
+      <div><div class="nm">${esc(nameOf(a.s))}</div><div class="meter"><i style="width:${Math.min(100, a.pct)}%"></i></div></div>
+      <b class="num">${a.pct} %</b></div>`).join("") : `<div class="none">Keine Aufteilung. Die Sparrate bleibt als Bargeld.</div>`}
+      ${p.alloc.length && sum < 100 ? `<div class="lbl">${100 - sum} % bleiben als Bargeld.</div>` : ""}</div></div>
+    <div class="btns"><button class="btn press" id="editPlan">Sparplan ändern</button></div>
+    <div class="tiles"><div class="tile"><span>Startkapital</span><b class="num">${eur(depot.start)}</b></div>
+      <div class="tile"><span>Gestartet am</span><b>${esc(fmtDate(depot.created))}</b></div></div>`;
+  $("editPlan").onclick = () => token ? openOnboarding("edit") : openOnboarding("token");
+}
+
+function renderOrders() {
+  const tr = [...depot.trades].reverse().slice(0, 60);
+  $("orders").innerHTML = tr.length ? tr.map(t => {
+    const lab = t.side === "in" ? "Einzahlung" : (t.side === "buy" ? "Kauf" : "Verkauf") + (t.by === "sparplan" || t.by === "start" ? " · Sparplan" : t.by === "claude" ? " · von Claude" : "");
+    const sym = t.symbol || "IN";
+    return `<div class="row">${t.side === "in" ? `<span class="logo" style="background:var(--card2)">€</span>` : logo(sym, t.name)}
+      <div><div class="nm">${esc(t.name)}</div><div class="sb">${esc(lab)} · ${esc(fmtDate(t.date))}</div></div>
+      <div class="rt"><b class="num ${t.side === "sell" ? "up" : ""}">${t.side === "buy" ? "−" : "+"}${eur(t.eur)}</b></div></div>`;
+  }).join("") : `<div class="none">Noch keine Aufträge.</div>`;
+}
+
+/* ---------- Navigation ---------- */
+const TITLES = {depot: "Depot", trade: "Handeln", plan: "Sparplan", orders: "Aufträge"};
+function show(v) {
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("title").textContent = TITLES[v];
+  window.scrollTo(0, 0);
+}
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
+$("ranges").onclick = e => { const b = e.target.closest("button"); if (!b) return; range = +b.dataset.r;
+  $("ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawChart(); };
+$("cats").onclick = e => { const b = e.target.closest(".chip"); if (b) { cat = b.dataset.c; renderMarket(); } };
+$("q").oninput = renderMarket;
+document.addEventListener("click", e => {
+  const r = e.target.closest(".row[data-s]"); if (r) return openAsset(r.dataset.s);
+  const f = e.target.closest(".row[data-free]"); if (f) return openOrder(null, "buy", f.dataset.free);
+});
+
+/* ---------- Bottom-Sheet ---------- */
+function openSheet(html) { $("sheet").innerHTML = `<div class="grab"></div>` + html; $("sheet").classList.add("on"); $("shade").classList.add("on"); }
+function closeSheet() { $("sheet").classList.remove("on"); $("shade").classList.remove("on"); }
+$("shade").onclick = closeSheet;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+function openAsset(sym) {
+  const q = prices.quotes[sym], p = depot.positions[sym], name = nameOf(sym);
+  const ch = q && q.prev ? (q.price / q.prev - 1) * 100 : null;
+  let mine = "";
+  if (p && q) { const v = p.shares * q.price, g = v - p.invested;
+    mine = `<div class="tiles"><div class="tile"><span>Dein Bestand</span><b class="num">${eur(v)}</b></div>
+      <div class="tile"><span>Gewinn</span><b class="num ${cls(g)}">${sign(g)}</b></div></div>`; }
+  openSheet(`<div class="sh-head">${logo(sym, name)}<div><div class="nm" style="font-size:19px;white-space:normal">${esc(name)}</div><div class="sb">${esc(sym)}</div></div></div>
+    <div class="price num">${q ? eur(q.price) : "Kein Kurs"}</div>
+    ${ch === null ? "" : `<div class="gain num ${cls(ch)}" style="font-size:17px">${pct(ch)} heute</div>`}
+    ${mine}
+    <div class="btns ${p ? "two" : ""}"><button class="btn press" id="sBuy">Kaufen</button>${p ? `<button class="btn sec press" id="sSell">Verkaufen</button>` : ""}</div>`);
+  $("sBuy").onclick = () => openOrder(sym, "buy");
+  if (p) $("sSell").onclick = () => openOrder(sym, "sell");
+}
+
+function openOrder(sym, side, free) {
+  if (!token) { closeSheet(); return openOnboarding("token"); }
+  const name = sym ? nameOf(sym) : free;
+  const p = sym && depot.positions[sym], q = sym && prices.quotes[sym];
+  const max = side === "sell" && p && q ? p.shares * q.price : depot.cash - 1;
+  const chips = side === "buy" ? [50, 100, 250, 500, 1000] : [50, 100, 250, 500];
+  openSheet(`<div class="sh-head">${logo(sym || "?", name)}<div><div class="nm" style="font-size:19px;white-space:normal">${side === "buy" ? "Kaufen" : "Verkaufen"}: ${esc(name)}</div>
+      <div class="sb">${side === "buy" ? "Verfügbar " + eur(depot.cash) : "Bestand " + eur(max)}</div></div></div>
+    <div class="amt"><input id="oAmt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Betrag in Euro"><span>€</span></div>
+    <div class="qchips">${chips.map(c => `<button class="chip press" data-a="${c}">${c} €</button>`).join("")}<button class="chip press" data-a="max">${side === "buy" ? "Alles" : "Alles"}</button></div>
+    <div class="info" id="oInfo">Gebühr 1 €</div>
+    <div class="btns"><button class="btn press" id="oGo" disabled>${side === "buy" ? "Kaufen" : "Verkaufen"}</button></div>`);
+  const inp = $("oAmt"), go = $("oGo"), info = $("oInfo");
+  const f = fit(inp);
+  let all = false;
+  const check = () => {
+    const v = all ? max : parseEuro(inp.value);
+    const ok = v > 0 && (all || v <= max + 0.001);
+    go.disabled = !ok;
+    info.className = "info" + (v > max + 0.001 ? " err" : "");
+    info.textContent = v > max + 0.001 ? (side === "buy" ? "Zu wenig Bargeld" : "Mehr als dein Bestand") : (ok ? `${side === "buy" ? "Kaufen" : "Verkaufen"} für ${eur(v)} · Gebühr 1 €` : "Gebühr 1 €");
+    go.textContent = ok ? `${side === "buy" ? "Kaufen" : "Verkaufen"} für ${eur(v)}` : (side === "buy" ? "Kaufen" : "Verkaufen");
+  };
+  inp.oninput = () => { all = false; check(); };
+  $("sheet").querySelector(".qchips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return;
+    all = b.dataset.a === "max"; inp.value = all ? String(Math.floor(max * 100) / 100).replace(".", ",") : b.dataset.a; f(); check(); };
+  go.onclick = () => execute(sym, side, all ? "all" : parseEuro(inp.value), free);
+  setTimeout(() => inp.focus({preventScroll: true}), 450);
+}
+
+async function execute(sym, side, amount, free) {
+  const name = sym ? nameOf(sym) : free;
+  openSheet(`<div class="spin"></div><div class="info">${side === "buy" ? "Kaufe" : "Verkaufe"} ${esc(name)} …</div>`);
+  try {
+    let text;
+    const q = sym && prices.quotes[sym];
+    if (q) {
+      if (side === "buy") {
+        const amt = amount === "all" ? +(depot.cash - 1).toFixed(2) : amount;
+        const sh = await mutate(d => doBuy(d, sym, q, amt, 1, "seite"), `Kauf ${name} ${amt} EUR`);
+        text = `${sh.toLocaleString("de-DE", {maximumFractionDigits: 6})} Stück für ${eur(amt)}`;
+      } else {
+        const r = await mutate(d => doSell(d, sym, q, amount, 1, "seite"), `Verkauf ${name}`);
+        text = `Für ${eur(r.amount)} verkauft · Gewinn ${sign(r.gain)}`;
+      }
+    } else {
+      /* Wert ohne Kurs auf der Seite: GitHub sucht ihn und führt aus */
+      const title = `${side === "buy" ? "KAUF" : "VERKAUF"} | ${amount === "all" ? "alles" : amount} | ${sym || free}`;
+      $("sheet").querySelector(".info").textContent = "Wird gesucht und ausgeführt. Dauert ca. 1 Minute …";
+      text = await viaIssue(title);
+      if (/^Fehler/.test(text)) throw new Error(text.replace(/^Fehler:\s*/, ""));
+      await load();
+    }
+    renderAll();
+    openSheet(`<div class="done"><div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 style="font-size:28px">${side === "buy" ? "Gekauft" : "Verkauft"}</h2><div class="info" style="margin-top:8px">${esc(name)}<br>${esc(text)}</div></div>
+      <div class="btns"><button class="btn sec press" id="dOk">Fertig</button></div>`);
+    $("dOk").onclick = closeSheet;
+  } catch (e) {
+    openSheet(`<div class="done"><h2 style="font-size:26px">Hat nicht geklappt</h2><div class="info err" style="margin-top:10px">${esc(e.message)}</div></div>
+      <div class="btns"><button class="btn sec press" id="dOk">Schließen</button></div>`);
+    $("dOk").onclick = closeSheet;
+  }
+}
+
+async function viaIssue(title) {
+  const is = await gh("issues", {method: "POST", body: JSON.stringify({title, body: "Auftrag von der Depot-Seite."})});
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    const s = await gh("issues/" + is.number + "?t=" + Date.now());
+    if (s.state === "closed") {
+      const cs = await gh("issues/" + is.number + "/comments");
+      return cs.length ? cs[cs.length - 1].body.trim() : "Erledigt";
+    }
+  }
+  throw new Error("Dauert länger als gedacht. Schau später unter Aufträge nach.");
+}
+
+/* ---------- Einstellungen ---------- */
+$("gear").onclick = () => {
+  openSheet(`<h2 style="font-size:26px;margin-bottom:6px">Einstellungen</h2>
+    <div class="info" style="text-align:left">Kurse vom ${esc(fmtDate(prices.updated || ""))} Uhr. Sie werden an Börsentagen stündlich geholt.</div>
+    <div class="btns">
+      ${token ? `<button class="btn sec press" id="gUpd">Kurse jetzt holen</button>` : `<button class="btn press" id="gTok">Schlüssel verbinden</button>`}
+      ${token ? `<button class="btn red press" id="gReset">Depot neu starten</button><button class="btn sec press" id="gOut">Schlüssel von diesem Gerät löschen</button>` : ""}
+    </div>
+    <div class="info" style="text-align:left;margin-top:14px">Spielgeld, kein echtes Geld. Kurse von Yahoo Finance, leicht verzögert. 1 € Gebühr pro Einzelkauf, Sparplan kostenlos. Keine Steuern, keine Dividenden.</div>`);
+  const u = $("gUpd"); if (u) u.onclick = async () => { openSheet(`<div class="spin"></div><div class="info">Kurse werden geholt. Dauert ca. 1 Minute …</div>`);
+    try { await viaIssue("UPDATE"); await load(); closeSheet(); toast("Kurse aktualisiert"); } catch (e) { closeSheet(); toast(e.message); } };
+  const t = $("gTok"); if (t) t.onclick = () => { closeSheet(); openOnboarding("token"); };
+  const r = $("gReset"); if (r) r.onclick = () => {
+    openSheet(`<h2 style="font-size:26px">Wirklich neu starten?</h2><div class="info" style="text-align:left;margin-top:8px">Alle Positionen und Aufträge werden gelöscht.</div>
+      <div class="btns two"><button class="btn sec press" id="rNo">Abbrechen</button><button class="btn red press" id="rYes">Neu starten</button></div>`);
+    $("rNo").onclick = closeSheet; $("rYes").onclick = () => { closeSheet(); openOnboarding("new"); };
+  };
+  const o = $("gOut"); if (o) o.onclick = () => { setToken(""); closeSheet(); renderAll(); toast("Schlüssel gelöscht"); };
+};
+
+/* ---------- Start-Assistent ---------- */
+let ob = null;
+function openOnboarding(mode) {
+  const p = depot.plan || {};
+  ob = {mode, i: 0, start: mode === "new" ? 10000 : depot.start, rate: p.rate ?? 100, day: p.day || 1,
+        alloc: (p.alloc || []).map(a => ({...a}))};
+  ob.steps = mode === "new" ? ["hi", "start", "rate", "alloc", ...(token ? [] : ["token"]), "sum"]
+           : mode === "edit" ? ["rate", "alloc", "sum"] : ["token"];
+  if (mode === "new" && !ob.alloc.length) ob.alloc = [{s: "EUNL.DE", pct: 70}, {s: "IS3N.DE", pct: 30}];
+  $("ob").classList.add("on");
+  document.body.style.overflow = "hidden";
+  renderOb();
+}
+function closeOb() { $("ob").classList.remove("on"); document.body.style.overflow = ""; }
+
+function renderOb() {
+  const st = ob.steps[ob.i], n = ob.steps.length;
+  const canBack = ob.i > 0 || depot.setup;
+  let body = "", foot = "", next = "Weiter";
+  if (st === "hi") {
+    body = `<svg class="hero-art" viewBox="0 0 320 200" width="100%" aria-hidden="true">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8dff" stop-opacity=".45"/><stop offset="1" stop-color="#6d8dff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 170 L40 150 L80 158 L120 120 L160 128 L200 86 L240 96 L280 50 L320 30 L320 200 L0 200Z" fill="url(#hg)"/>
+      <path d="M0 170 L40 150 L80 158 L120 120 L160 128 L200 86 L240 96 L280 50 L320 30" fill="none" stroke="#6d8dff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="320" cy="30" r="8" fill="#2fd27a"/></svg>
+      <h2>Dein Depot.<br>Mit Spielgeld.</h2>
+      <p>Echte Kurse, kein echtes Geld. Stell dein Startkapital und deinen Sparplan ein. Dann siehst du jeden Monat, was daraus wird.</p>`;
+    next = "Los geht's";
+  } else if (st === "start") {
+    body = `<h2>Wie viel Startkapital?</h2><p>Das Geld, mit dem du startest.</p>
+      <div class="amt"><input id="obIn" inputmode="decimal" value="${String(ob.start).replace(".", ",")}" aria-label="Startkapital"><span>€</span></div>
+      <div class="qchips">${[0, 1000, 5000, 10000, 25000].map(v => `<button class="chip press" data-v="${v}">${eur0(v)}</button>`).join("")}</div>`;
+  } else if (st === "rate") {
+    body = `<h2>Wie viel sparst du pro Monat?</h2><p>Kommt jeden Monat automatisch dazu und wird investiert. Ohne Gebühr.</p>
+      <div class="amt"><input id="obIn" inputmode="decimal" value="${String(ob.rate).replace(".", ",")}" aria-label="Sparrate pro Monat"><span>€</span></div>
+      <div class="qchips">${[0, 25, 50, 100, 250, 500].map(v => `<button class="chip press" data-v="${v}">${eur0(v)}</button>`).join("")}</div>
+      <p style="text-align:center;margin-top:22px">Ausführung am</p>
+      <div class="days">${[1, 15].map(d => `<button class="chip press${ob.day === d ? " on" : ""}" data-d="${d}">${d}. des Monats</button>`).join("")}</div>`;
+  } else if (st === "alloc") {
+    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
+    body = `<h2>Wie soll dein Geld verteilt werden?</h2><p>Gilt fürs Startkapital und jede Sparrate. Der Rest bleibt Bargeld.</p>
+      <div class="presets">${PRESETS.map((p, i) => `<button class="preset" data-p="${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></button>`).join("")}</div>
+      <div class="list">${ob.alloc.map((a, i) => `<div class="row" style="grid-template-columns:44px minmax(0,1fr) auto">${logo(a.s, nameOf(a.s))}
+        <div><div class="nm">${esc(nameOf(a.s))}</div><div class="sb">${eur(ob.start * a.pct / 100)} Start · ${eur(ob.rate * a.pct / 100)} / Monat</div></div>
+        <div class="pct"><button data-m="${i}" aria-label="weniger">−</button><b class="num">${a.pct} %</b><button data-pl="${i}" aria-label="mehr">+</button></div></div>`).join("")
+        || `<div class="none">Noch nichts gewählt. Alles bleibt Bargeld.</div>`}</div>
+      <div class="btns"><button class="btn sec press" id="obAdd">+ Wert hinzufügen</button></div>
+      <div class="sum"><span>Verteilt</span><span class="num ${sum > 100 ? "down" : ""}">${sum} %${sum > 100 ? " (zu viel!)" : sum < 100 ? ` · ${100 - sum} % Bargeld` : ""}</span></div>`;
+  } else if (st === "token") {
+    body = `<h2>Einmal verbinden</h2><p>Damit die Seite direkt kaufen darf, braucht sie einen Schlüssel von GitHub. Das machst du nur einmal pro Gerät.</p>
+      <div class="step-list">
+        <div><span>Auf <b>Schlüssel erstellen</b> drücken. GitHub öffnet sich.</span></div>
+        <div><span>Bei <b>Repository access</b> „Only select repositories“ wählen und <b>depot-sim</b> anhaken.</span></div>
+        <div><span>Bei <b>Permissions</b> prüfen: <b>Contents</b> und <b>Issues</b> auf „Read and write“.</span></div>
+        <div><span>Unten auf <b>Generate token</b> drücken, Schlüssel kopieren und hier einfügen.</span></div>
+      </div>
+      <a class="btn sec press" href="${TOKEN_URL}" target="_blank" rel="noopener">Schlüssel erstellen</a>
+      <input class="field" id="obTok" placeholder="github_pat_…" autocomplete="off" spellcheck="false" style="margin-top:14px">
+      <div class="info" id="obTokInfo" style="text-align:left;margin-top:8px">Der Schlüssel bleibt nur auf diesem Gerät.</div>`;
+    next = "Verbinden";
+  } else if (st === "sum") {
+    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
+    body = `<h2>${ob.mode === "edit" ? "Alles richtig?" : "Bereit?"}</h2>
+      <div class="list" style="margin-top:16px">
+        ${ob.mode === "new" ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Startkapital</div><b class="num">${eur(ob.start)}</b></div>` : ""}
+        <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Sparrate</div><b class="num">${eur(ob.rate)} am ${ob.day}.</b></div>
+        ${ob.alloc.map(a => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">${esc(nameOf(a.s))}</div><b class="num">${a.pct} %</b></div>`).join("")}
+        ${sum < 100 ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Bargeld</div><b class="num">${100 - sum} %</b></div>` : ""}
+      </div>
+      <p style="margin-top:14px">${ob.mode === "new" ? "Das Startkapital wird sofort nach deiner Aufteilung gekauft. " : ""}Erste Sparrate am ${esc(fmtDate(nextDate(ob.day)))}.</p>`;
+    next = ob.mode === "new" ? "Depot starten" : "Speichern";
+  }
+  $("ob").innerHTML = `<div class="ob-top">
+      <button class="icon press" id="obBack" aria-label="Zurück" style="${canBack ? "" : "visibility:hidden"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="dots">${ob.steps.map((_, k) => `<i class="${k <= ob.i ? "on" : ""}"></i>`).join("")}</div></div>
+    <div class="ob-body"><div class="ob-step">${body}</div></div>
+    <div class="ob-foot"><button class="btn press" id="obNext">${next}</button></div>`;
+  bindOb(st);
+}
+
+function fit(inp) { const f = () => inp.style.width = Math.max(1, inp.value.length || 1) + 0.15 + "ch"; inp.addEventListener("input", f); f(); return f; }
+function bindOb(st) {
+  $("obBack").onclick = () => { if (ob.i > 0) { ob.i--; renderOb(); } else closeOb(); };
+  const inp = $("obIn");
+  if (inp) {
+    const f = fit(inp);
+    $("ob").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { inp.value = b.dataset.v; f(); });
+    setTimeout(() => inp.focus({preventScroll: true}), 400);
+  }
+  $("ob").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { ob.day = +b.dataset.d; ob.rate = parseEuro(inp.value) || 0; renderOb(); });
+  $("ob").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { ob.alloc = PRESETS[+b.dataset.p][2].map(([s, pct]) => ({s, pct})); renderOb(); });
+  $("ob").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const a = ob.alloc[+b.dataset.m]; a.pct -= 5; if (a.pct <= 0) ob.alloc.splice(+b.dataset.m, 1); renderOb(); });
+  $("ob").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { const a = ob.alloc[+b.dataset.pl]; a.pct = Math.min(100, a.pct + 5); renderOb(); });
+  const add = $("obAdd"); if (add) add.onclick = pickAsset;
+  $("obNext").onclick = () => nextOb(st);
+}
+
+function pickAsset() {
+  openSheet(`<h2 style="font-size:24px;margin-bottom:10px">Wert hinzufügen</h2>
+    <div class="search" style="position:static"><input id="pq" type="search" placeholder="Suchen" autocomplete="off"></div>
+    <div class="list" id="plist"></div>`);
+  $("sheet").style.zIndex = 61; $("shade").style.zIndex = 60.5;
+  const fill = () => { const q = $("pq").value.trim().toLowerCase();
+    $("plist").innerHTML = catalog.filter(c => !ob.alloc.some(a => a.s === c.s) && (!q || (c.n + " " + c.k + " " + c.s).toLowerCase().includes(q)))
+      .map(c => `<button class="row" data-pick="${esc(c.s)}">${logo(c.s, c.n)}<div><div class="nm">${esc(c.n)}</div><div class="sb">${esc(c.c)}</div></div><div></div></button>`).join(""); };
+  $("pq").oninput = fill; fill();
+  $("plist").onclick = e => { const b = e.target.closest("[data-pick]"); if (!b) return;
+    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
+    ob.alloc.push({s: b.dataset.pick, pct: Math.max(5, Math.min(10, 100 - sum))});
+    closeSheet(); setTimeout(() => { $("sheet").style.zIndex = ""; $("shade").style.zIndex = ""; }, 500); renderOb(); };
+}
+
+async function nextOb(st) {
+  const btn = $("obNext");
+  if (st === "start") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.start = v; }
+  if (st === "rate") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.rate = v; }
+  if (st === "alloc" && ob.alloc.reduce((a, x) => a + x.pct, 0) > 100) return toast("Zusammen höchstens 100 %");
+  if (st === "token") {
+    const t = $("obTok").value.trim();
+    if (!t) return toast("Bitte den Schlüssel einfügen");
+    btn.disabled = true; btn.textContent = "Prüfe …";
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}`, {headers: {Authorization: "Bearer " + t, Accept: "application/vnd.github+json"}});
+      const j = await r.json();
+      if (!r.ok || !j.permissions || !j.permissions.push) throw new Error();
+      setToken(t);
+      if (ob.mode === "token") { closeOb(); await load(); toast("Verbunden. Du kannst jetzt kaufen."); return; }
+    } catch (e) {
+      $("obTokInfo").className = "info err"; $("obTokInfo").textContent = "Schlüssel passt nicht. Hast du depot-sim angehakt und Contents auf Read and write?";
+      btn.disabled = false; btn.textContent = "Verbinden"; return;
+    }
+  }
+  if (st === "sum") {
+    btn.disabled = true; btn.textContent = "Speichere …";
+    try { ob.mode === "new" ? await startDepot() : await savePlan(); }
+    catch (e) { btn.disabled = false; btn.textContent = "Nochmal versuchen"; return toast(e.message); }
+    closeOb(); renderAll(); show("depot");
+    toast(ob.mode === "new" ? "Depot gestartet" : "Sparplan gespeichert");
     return;
   }
-  const word = side === "buy" ? "KAUF" : "VERKAUF";
-  const a = n === "alles" ? "alles" : String(n);
-  const title = `${word} | ${a} | ${what.trim()}`;
-  const body = "Auftrag von der Depot-Seite. Einfach auf Create drücken.";
-  go.href = `${NEW_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  go.setAttribute("aria-disabled", "false");
-  const s = $("sum");
-  s.textContent = "";
-  const b = document.createElement("b");
-  b.textContent = label || what.trim();
-  if (side === "buy") {
-    s.append("Du kaufst ", b, ` für ${eur(+n)} + 1 € Gebühr.`);
-    if (depot && +n + 1 > depot.cash) s.append(" Achtung: Nicht genug Bargeld!");
-  } else {
-    s.append("Du verkaufst ", b, n === "alles" ? " komplett." : ` für ${eur(+n)}.`, " 1 € Gebühr.");
-  }
+  ob.i++; renderOb();
 }
 
-$("seg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  side = b.dataset.side; $("seg").dataset.side = side;
-  what = ""; label = ""; $("what").value = ""; amt = ""; $("amt").value = "";
-  $("go").textContent = side === "buy" ? "Kaufauftrag senden" : "Verkaufsauftrag senden";
-  renderPicks();
-});
-$("picks").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  what = b.dataset.v; label = b.textContent; $("what").value = label; renderPicks();
-});
-$("amts").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  amt = b.dataset.a; $("amt").value = amt === "alles" ? "Alles" : amt; renderPicks();
-});
-$("what").addEventListener("input", e => { what = e.target.value; label = ""; renderPicks(); });
-$("amt").addEventListener("input", e => {
-  const v = e.target.value.trim().toLowerCase(); amt = v === "alles" ? "alles" : v; renderPicks();
-});
-$("refresh").href = `${NEW_ISSUE}?title=${encodeURIComponent("UPDATE")}&body=${encodeURIComponent("Kurse aktualisieren. Einfach auf Create drücken.")}`;
-
-/* --- Offene Aufträge (noch nicht ausgeführt) --- */
-async function loadPending() {
-  try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=10`);
-    if (!r.ok) return;
-    const open = (await r.json()).filter(i => /^(KAUF|VERKAUF|UPDATE)/i.test(i.title));
-    $("pending").innerHTML = open.map(i =>
-      `<div class="pend"><span class="dot"></span><span>Läuft gerade: ${esc(i.title)}</span></div>`).join("");
-    if (open.length) setTimeout(() => location.reload(), 30000);
-  } catch (e) {}
+async function startDepot() {
+  const plan = {rate: ob.rate, day: ob.day, alloc: ob.alloc, next: ob.rate > 0 ? nextDate(ob.day) : null};
+  await mutate(d => {
+    for (const k of Object.keys(d)) delete d[k];
+    Object.assign(d, {setup: true, start: ob.start, deposits: ob.start, fee: 1, cash: ob.start, created: today(), positions: {}, trades: [], plan});
+    d.trades.push({date: stamp(), side: "in", symbol: "", name: "Startkapital eingezahlt", eur: ob.start, shares: 0, price: 0, fee: 0, by: "start"});
+    for (const a of ob.alloc) {
+      const q = prices.quotes[a.s], amt = Math.round(ob.start * a.pct) / 100;
+      if (q && amt > 0) doBuy(d, a.s, q, amt, 0, "start");
+    }
+  }, `Depot gestartet mit ${ob.start} EUR`);
+  try { const h = await readFile("history.json"); hist = [{d: today(), v: ob.start, e: ob.start}]; await writeFile("history.json", hist, h.sha, "Verlauf neu"); } catch (e) {}
+}
+async function savePlan() {
+  await mutate(d => {
+    const old = d.plan || {};
+    d.plan = {rate: ob.rate, day: ob.day, alloc: ob.alloc, next: ob.rate > 0 ? (old.next && old.day === ob.day ? old.next : nextDate(ob.day)) : null};
+  }, "Sparplan geändert");
 }
 
-/* --- Einblenden beim Scrollen --- */
-const io = "IntersectionObserver" in window ? new IntersectionObserver(es => {
-  for (const e of es) if (e.isIntersecting) {
-    e.target.classList.add("in");
-    e.target.querySelectorAll(".bar b").forEach(b => b.style.transform = `scaleX(${b.dataset.w})`);
-    io.unobserve(e.target);
-  }
-}, {threshold: .12}) : null;
-function observe() {
-  document.querySelectorAll(".rv:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in"));
-}
-
-renderPicks();
-observe();
 load();
 }
 </script>

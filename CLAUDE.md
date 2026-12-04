@@ -22,11 +22,17 @@ git add data && git commit -m "Depot: <was passiert ist>" && git push
 - Wenn Yahoo blockiert ist: Auftrag stattdessen als GitHub-Issue anlegen (Titel wie oben, z. B. `KAUF | 300 | Apple`). Die Action führt ihn aus.
 - Nach dem Auftrag: Ergebnis aus `data/last_result.txt` kurz melden.
 
+## Sparplan
+- Steht in `data/depot.json` unter `plan`: `rate` (€/Monat), `day` (1 oder 15), `alloc` (Liste `{s: Kürzel, pct: Prozent}`), `next` (nächstes Datum).
+- Die Action führt ihn automatisch aus (ohne Gebühr). Änderungen am Sparplan nur nach Bestätigung, dann `plan` in `depot.json` bearbeiten.
+- `deposits` = alles Eingezahlte (Startkapital + Sparraten). Gewinn = Depotwert − deposits.
+
 ## Aufbau
-- `index.html` – Webseite (GitHub Pages), liest `data/*.json` von raw.githubusercontent.com
+- `index.html` – Webseite (GitHub Pages, dunkel). Kauft direkt über die GitHub-API mit einem Schlüssel, der nur im Browser des Nutzers liegt. Liest `data/*.json`.
+- `data/catalog.json` – ca. 68 Werte für die Auswahl (ETFs, Aktien, Krypto, Rohstoffe). Neue Einträge: `{s, n, k, c, cur}`.
 - `scripts/depot.py` – Kurse holen, Aufträge ausführen
-- `.github/workflows/depot.yml` – läuft 2× am Tag + bei jedem neuen Issue `KAUF …` / `VERKAUF …` / `UPDATE`
-- Gebühr: 1 € pro Auftrag. Keine Steuern, keine Dividenden.
+- `.github/workflows/depot.yml` – läuft Mo–Fr stündlich, am Wochenende 2× + bei jedem neuen Issue `KAUF …` / `VERKAUF …` / `UPDATE`
+- Gebühr: 1 € pro Einzelauftrag, Sparplan kostenlos. Keine Steuern, keine Dividenden.
 
 ## Stil
 Nutzer: 18, Lese-Rechtschreibstörung. Kurze, klare Sätze auf Deutsch. Große Schrift auf Seiten.

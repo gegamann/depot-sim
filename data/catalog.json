@@ -1,0 +1,478 @@
+[
+{
+"s": "EUNL.DE",
+"n": "iShares Core MSCI World",
+"k": "MSCI World",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "VWCE.DE",
+"n": "Vanguard FTSE All-World",
+"k": "All-World",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "SXR8.DE",
+"n": "iShares Core S&P 500",
+"k": "S&P 500",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "EXXT.DE",
+"n": "iShares Nasdaq-100",
+"k": "Nasdaq 100",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "IS3N.DE",
+"n": "iShares Core MSCI EM IMI",
+"k": "Emerging Markets",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "EXS1.DE",
+"n": "iShares Core DAX",
+"k": "DAX",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "IUSN.DE",
+"n": "iShares MSCI World Small Cap",
+"k": "World Small Cap",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "XDWT.DE",
+"n": "Xtrackers MSCI World IT",
+"k": "World Tech",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "QDVE.DE",
+"n": "iShares S&P 500 IT",
+"k": "S&P 500 Tech",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "2B76.DE",
+"n": "iShares Automation & Robotics",
+"k": "Robotics",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "IQQH.DE",
+"n": "iShares Global Clean Energy",
+"k": "Clean Energy",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "VGWL.DE",
+"n": "Vanguard FTSE All-World (Aussch.)",
+"k": "All-World Dist",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "XDEM.DE",
+"n": "Xtrackers MSCI World Momentum",
+"k": "World Momentum",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "EUNK.DE",
+"n": "iShares Core MSCI Europe",
+"k": "MSCI Europe",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "SXRT.DE",
+"n": "iShares Core Euro Stoxx 50",
+"k": "Euro Stoxx 50",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "ZPRV.DE",
+"n": "SPDR MSCI USA Small Cap Value",
+"k": "USA Small Value",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "XAIX.DE",
+"n": "Xtrackers AI & Big Data",
+"k": "KI & Big Data",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "IS3Q.DE",
+"n": "iShares MSCI World Quality",
+"k": "World Quality",
+"c": "ETF",
+"cur": "EUR"
+},
+{
+"s": "AAPL",
+"n": "Apple",
+"k": "Apple",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "MSFT",
+"n": "Microsoft",
+"k": "Microsoft",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "NVDA",
+"n": "Nvidia",
+"k": "Nvidia",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "AMZN",
+"n": "Amazon",
+"k": "Amazon",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "GOOGL",
+"n": "Alphabet (Google)",
+"k": "Alphabet (Google)",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "META",
+"n": "Meta",
+"k": "Meta",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "TSLA",
+"n": "Tesla",
+"k": "Tesla",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "NFLX",
+"n": "Netflix",
+"k": "Netflix",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "AMD",
+"n": "AMD",
+"k": "AMD",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "PLTR",
+"n": "Palantir",
+"k": "Palantir",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "AVGO",
+"n": "Broadcom",
+"k": "Broadcom",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "JPM",
+"n": "JPMorgan",
+"k": "JPMorgan",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "V",
+"n": "Visa",
+"k": "Visa",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "KO",
+"n": "Coca-Cola",
+"k": "Coca-Cola",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "MCD",
+"n": "McDonald's",
+"k": "McDonald's",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "DIS",
+"n": "Disney",
+"k": "Disney",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "NKE",
+"n": "Nike",
+"k": "Nike",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "BRK-B",
+"n": "Berkshire Hathaway",
+"k": "Berkshire Hathaway",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "LLY",
+"n": "Eli Lilly",
+"k": "Eli Lilly",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "NVO",
+"n": "Novo Nordisk",
+"k": "Novo Nordisk",
+"c": "Aktie",
+"cur": "USD"
+},
+{
+"s": "ASML.AS",
+"n": "ASML",
+"k": "ASML",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "SAP.DE",
+"n": "SAP",
+"k": "SAP",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "SIE.DE",
+"n": "Siemens",
+"k": "Siemens",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "ALV.DE",
+"n": "Allianz",
+"k": "Allianz",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "RHM.DE",
+"n": "Rheinmetall",
+"k": "Rheinmetall",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "DTE.DE",
+"n": "Deutsche Telekom",
+"k": "Deutsche Telekom",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "MBG.DE",
+"n": "Mercedes-Benz",
+"k": "Mercedes-Benz",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "BMW.DE",
+"n": "BMW",
+"k": "BMW",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "VOW3.DE",
+"n": "Volkswagen",
+"k": "Volkswagen",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "BAS.DE",
+"n": "BASF",
+"k": "BASF",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "BAYN.DE",
+"n": "Bayer",
+"k": "Bayer",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "ADS.DE",
+"n": "Adidas",
+"k": "Adidas",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "DBK.DE",
+"n": "Deutsche Bank",
+"k": "Deutsche Bank",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "IFX.DE",
+"n": "Infineon",
+"k": "Infineon",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "AIR.DE",
+"n": "Airbus",
+"k": "Airbus",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "MUV2.DE",
+"n": "Munich Re",
+"k": "Munich Re",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "ENR.DE",
+"n": "Siemens Energy",
+"k": "Siemens Energy",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "P911.DE",
+"n": "Porsche",
+"k": "Porsche",
+"c": "Aktie",
+"cur": "EUR"
+},
+{
+"s": "BTC-EUR",
+"n": "Bitcoin",
+"k": "Bitcoin",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "ETH-EUR",
+"n": "Ethereum",
+"k": "Ethereum",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "SOL-EUR",
+"n": "Solana",
+"k": "Solana",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "XRP-EUR",
+"n": "XRP",
+"k": "XRP",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "ADA-EUR",
+"n": "Cardano",
+"k": "Cardano",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "DOGE-EUR",
+"n": "Dogecoin",
+"k": "Dogecoin",
+"c": "Krypto",
+"cur": "EUR"
+},
+{
+"s": "4GLD.DE",
+"n": "Gold (1 Gramm)",
+"k": "Gold (1 Gramm)",
+"c": "Rohstoff",
+"cur": "EUR"
+},
+{
+"s": "SI=F",
+"n": "Silber (Unze)",
+"k": "Silber (Unze)",
+"c": "Rohstoff",
+"cur": "USD"
+},
+{
+"s": "PL=F",
+"n": "Platin (Unze)",
+"k": "Platin (Unze)",
+"c": "Rohstoff",
+"cur": "USD"
+},
+{
+"s": "PA=F",
+"n": "Palladium (Unze)",
+"k": "Palladium (Unze)",
+"c": "Rohstoff",
+"cur": "USD"
+},
+{
+"s": "CL=F",
+"n": "Öl WTI (Barrel)",
+"k": "Öl WTI (Barrel)",
+"c": "Rohstoff",
+"cur": "USD"
+},
+{
+"s": "HG=F",
+"n": "Kupfer (Pfund)",
+"k": "Kupfer (Pfund)",
+"c": "Rohstoff",
+"cur": "USD"
+}
+]

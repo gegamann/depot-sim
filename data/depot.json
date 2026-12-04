@@ -1,8 +1,16 @@
 {
+ "setup": false,
  "start": 10000.0,
+ "deposits": 10000.0,
  "fee": 1.0,
  "cash": 10000.0,
  "created": "2026-12-04",
  "positions": {},
- "trades": []
+ "trades": [],
+ "plan": {
+  "rate": 0,
+  "day": 1,
+  "alloc": [],
+  "next": null
+ }
 }
