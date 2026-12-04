@@ -3,9 +3,16 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 10000,
+ "cash": 3099.69,
  "created": "2026-12-04",
- "positions": {},
+ "positions": {
+  "EUNL.DE": {
+   "name": "iShares Core MSCI World",
+   "shares": 53.20257844,
+   "invested": 6899.31,
+   "fees": 1
+  }
+ },
  "trades": [
   {
    "date": "2026-12-04 21:43",
@@ -17,6 +24,17 @@
    "price": 0,
    "fee": 0,
    "by": "start"
+  },
+  {
+   "date": "2026-12-04 21:45",
+   "side": "buy",
+   "symbol": "EUNL.DE",
+   "name": "iShares Core MSCI World",
+   "eur": 6899.31,
+   "shares": 53.20257844,
+   "price": 129.68,
+   "fee": 1,
+   "by": "seite"
   }
  ],
  "plan": {
