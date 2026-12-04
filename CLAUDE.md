@@ -30,8 +30,10 @@ git add data && git commit -m "Depot: <was passiert ist>" && git push
 ## Aufbau
 - `index.html` – Webseite (GitHub Pages, dunkel). Kauft direkt über die GitHub-API mit einem Schlüssel, der nur im Browser des Nutzers liegt. Liest `data/*.json`.
 - `data/catalog.json` – ca. 68 Werte für die Auswahl (ETFs, Aktien, Krypto, Rohstoffe). Neue Einträge: `{s, n, k, c, cur}`.
-- `scripts/depot.py` – Kurse holen, Aufträge ausführen
-- `.github/workflows/depot.yml` – läuft Mo–Fr stündlich, am Wochenende 2× + bei jedem neuen Issue `KAUF …` / `VERKAUF …` / `UPDATE`
+- Zweig `kurse`: `universe.json` mit ca. 14.700 Aktien (Kürzel, Name, Währung, Kurs €, Vortag €). Wird stündlich von der Action **überschrieben** (force-push), damit das Repo nicht wächst.
+- `data/charts/*.json` – Kursverlauf 5 Jahre. Fehlt einer: Issue `CHART | KÜRZEL` oder `python scripts/depot.py chart KÜRZEL`.
+- `scripts/depot.py` – Kurse holen, Aufträge ausführen (`update`, `order`, `charts`, `chart`, `universe`, `reset`)
+- `.github/workflows/depot.yml` – läuft Mo–Fr stündlich, am Wochenende 2× + bei jedem neuen Issue `KAUF …` / `VERKAUF …` / `CHART …` / `UPDATE`
 - Gebühr: 1 € pro Einzelauftrag, Sparplan kostenlos. Keine Steuern, keine Dividenden.
 
 ## Stil

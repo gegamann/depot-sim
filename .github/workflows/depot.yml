@@ -47,6 +47,9 @@ jobs:
             fi
             if [ "$EVENT" = "issues" ] && { [[ "$T" == KAUF* ]] || [[ "$T" == VERKAUF* ]]; }; then
               python scripts/depot.py order "$TITLE" || true
+            elif [ "$EVENT" = "issues" ] && [[ "$T" == CHART* ]]; then
+              SYM=$(echo "$TITLE" | cut -d'|' -f2 | tr -d ' ')
+              python scripts/depot.py chart "$SYM" || true
             else
               python scripts/depot.py update || true
             fi
@@ -56,6 +59,19 @@ jobs:
             git push -q origin HEAD:main && break
             sleep $((i * 4))
           done
+
+      - name: Alle Aktien-Kurse (eigener Zweig "kurse", wird ueberschrieben)
+        if: github.event_name != 'issues'
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python scripts/depot.py universe /tmp/kurse/universe.json || exit 0
+          cd /tmp/kurse
+          git init -q -b kurse
+          git add universe.json
+          git -c user.name=depot-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Kurse"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" kurse
 
       - name: Antwort ins Issue
         if: github.event_name == 'issues'

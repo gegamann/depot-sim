@@ -313,12 +313,14 @@ def chart_name(sym):
     return re.sub(r"[^A-Za-z0-9.-]", "_", sym) + ".json"
 
 
-def charts(depot):
-    """Kursverlauf (5 Jahre, taeglich, in Euro) fuer Katalog + eigene Positionen."""
+def charts(depot, only=None):
+    """Kursverlauf (5 Jahre, taeglich, in Euro) fuer Katalog, Positionen und schon angefragte Werte."""
     import pandas as pd
     cat = load(DATA / "catalog.json", [])
     cur = {c["s"]: c.get("cur") or "EUR" for c in cat}
-    syms = list(dict.fromkeys([c["s"] for c in cat] + list(depot["positions"])))
+    have = []
+    meta = load(DATA / "charts_index.json", {})
+    syms = only or list(dict.fromkeys([c["s"] for c in cat] + list(depot["positions"]) + list(meta)))
     for s in syms:
         if s not in cur:
             try:
@@ -347,10 +349,76 @@ def charts(depot):
                 c = pd.Series(c.values / f.values / div, index=c.index)
             rows = [f'["{i.strftime("%Y-%m-%d")}",{float(v):.6g}]' for i, v in c.items() if v == v]
             (out / chart_name(s)).write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
+            meta[s] = 1
             n += 1
         except Exception as e:
             print("Chart-Fehler", s, e)
+    if only and len(syms) == 1:
+        # yf.download mit einem Wert liefert keine Gruppen-Spalten -> oben schon behandelt
+        pass
+    save(DATA / "charts_index.json", meta)
+    if only and n == 0:
+        raise RuntimeError(f"Kein Verlauf fuer {', '.join(only)} gefunden")
     return f"{n} Kursverlaeufe gespeichert"
+
+
+UNIVERSE_EX = [  # (Boerse, Mindest-Boersenwert) - Reihenfolge = Vorrang bei Doppelten
+    ("GER", 0), ("NMS", 1e8), ("NYQ", 1e8), ("NGM", 1e8), ("NCM", 1e8), ("ASE", 1e8),
+    ("PAR", 2e8), ("AMS", 2e8), ("EBS", 2e8), ("MIL", 2e8), ("MCE", 2e8), ("BRU", 2e8), ("LIS", 2e8),
+    ("HEL", 2e8), ("STO", 2e8), ("CPH", 2e8), ("OSL", 2e8), ("LSE", 2e8), ("TOR", 5e8), ("ASX", 5e8),
+    ("JPX", 2e9), ("HKG", 2e9), ("KSC", 2e9), ("TAI", 2e9)]
+
+
+def norm_name(n):
+    n = re.sub(r"[^a-z0-9 ]", " ", (n or "").lower())
+    n = re.sub(r"\b(inc|corp|corporation|co|ltd|limited|plc|ag|se|sa|nv|n v|as|asa|ab|oyj|spa|s p a|pbc|reit|holdings?|group|the|class [a-z]|cl [a-z])\b", " ", n)
+    return " ".join(n.split())
+
+
+def universe(path):
+    """Fast alle Aktien der grossen Boersen (Name + Kurs in Euro)."""
+    from yfinance import EquityQuery as Q
+    cat = load(DATA / "catalog.json", [])
+    seen_sym = {c["s"] for c in cat}
+    seen_name = {norm_name(c.get("ln") or c["n"]) for c in cat if c["c"] == "Aktie"}
+    rows = []
+    for ex, mc in UNIVERSE_EX:
+        q = Q("and", [Q("eq", ["exchange", ex]), Q("gt", ["intradaymarketcap", mc])]) if mc else Q("eq", ["exchange", ex])
+        off = 0
+        while True:
+            try:
+                r = yf.screen(q, size=250, offset=off, sortField="intradaymarketcap", sortAsc=False)
+            except Exception as e:
+                print("Screen-Fehler", ex, off, e)
+                break
+            qs = r.get("quotes") or []
+            for x in qs:
+                sym, cur = x.get("symbol"), x.get("currency") or "EUR"
+                price, prev = x.get("regularMarketPrice"), x.get("regularMarketPreviousClose")
+                name = x.get("longName") or re.sub(r"\s{2,}\S{1,3}$", "", x.get("shortName") or "").strip()
+                if not sym or not price or not name or x.get("quoteType") != "EQUITY" or sym in seen_sym:
+                    continue
+                key = norm_name(name)
+                if key in seen_name:
+                    continue
+                div = 100.0 if cur in ("GBp", "GBX", "ZAc", "ILA") else 1.0
+                base = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}.get(cur, cur)
+                try:
+                    rate = eur_rate(base)
+                except Exception:
+                    continue
+                seen_sym.add(sym)
+                seen_name.add(key)
+                mcap = (x.get("marketCap") or 0) / div / rate
+                rows.append([sym, name, base, float(f"{price / div / rate:.6g}"), float(f"{(prev or price) / div / rate:.6g}"), mcap])
+            off += len(qs)
+            if not qs or off >= (r.get("total") or 0):
+                break
+    rows.sort(key=lambda r: -r[5])
+    out = [r[:5] for r in rows]
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in out) + "\n]\n", encoding="utf-8")
+    return f"{len(out)} Aktien gespeichert"
 
 
 def main():
@@ -375,8 +443,12 @@ def main():
             msg = f"Depot neu gestartet mit {depot['start']:.2f} EUR."
         elif cmd == "order":
             msg = order(depot, prices, args[1], by)
-        elif cmd == "charts":
-            msg = charts(depot)
+        elif cmd == "universe":
+            msg = universe(args[1])
+            print(msg)
+            return 0
+        elif cmd in ("charts", "chart"):
+            msg = charts(depot, [args[1]] if cmd == "chart" else None)
             RESULT.write_text(msg + "\n", encoding="utf-8")
             print(msg)
             return 0

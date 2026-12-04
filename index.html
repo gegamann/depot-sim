@@ -250,9 +250,10 @@ nav button:active svg{transform:scale(.85)}
 {
 const REPO = "gegamann/depot-sim";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/data/`;
+const RAWK = `https://raw.githubusercontent.com/${REPO}/kurse/`;
 const API = `https://api.github.com/repos/${REPO}/`;
 const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Depot-Seite&description=Kaufen%20auf%20der%20Depot-Seite&target_name=gegamann&expires_in=none&contents=write&issues=write";
-const CATS = [["Alle", ""], ["ETFs", "ETF"], ["Aktien", "Aktie"], ["Krypto", "Krypto"], ["Rohstoffe", "Rohstoff"]];
+const CATS = [["Beliebt", ""], ["ETFs", "ETF"], ["Aktien", "Aktie"], ["Krypto", "Krypto"], ["Rohstoffe", "Rohstoff"]];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur = v => (+v || 0).toLocaleString("de-DE", {style:"currency", currency:"EUR"});
@@ -275,6 +276,7 @@ let toastT;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2800); }
 
 let token = ""; try { token = localStorage.getItem("depot_token") || ""; } catch (e) {}
+let uni = [], uniBy = {}, shown = 60;
 let depot = null, sha = null, prices = {quotes:{}}, hist = [], catalog = [], range = 31, cat = "";
 const catBy = {};
 
@@ -292,7 +294,11 @@ function logoColor(sym) {
   return `hsl(${h} 55% 42%)`;
 }
 const logo = (sym, name) => `<span class="logo" style="background:${logoColor(sym)}">${esc(logoText(sym, name))}</span>`;
-const nameOf = sym => (catBy[sym] && catBy[sym].n) || (depot && depot.positions[sym] && depot.positions[sym].name) || (prices.quotes[sym] && prices.quotes[sym].name) || sym;
+function quoteOf(sym) {
+  if (prices.quotes[sym]) return prices.quotes[sym];
+  const u = uniBy[sym]; return u ? {price: u[3], prev: u[4], name: u[1]} : null;
+}
+const nameOf = sym => (catBy[sym] && catBy[sym].n) || (uniBy[sym] && uniBy[sym][1]) || (depot && depot.positions[sym] && depot.positions[sym].name) || (prices.quotes[sym] && prices.quotes[sym].name) || sym;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -372,6 +378,7 @@ async function load() {
     const [c, p, h] = await Promise.all([getRaw("catalog.json"), getRaw("prices.json"), getRaw("history.json").catch(() => [])]);
     catalog = c; prices = p; hist = h;
     for (const x of catalog) catBy[x.s] = x;
+    loadUniverse();
     if (token) {
       try { const f = await readFile("depot.json"); depot = f.data; sha = f.sha; }
       catch (e) { if (e.status === 401) { setToken(""); toast("Schlüssel ungültig. Bitte neu verbinden."); } depot = await getRaw("depot.json"); }
@@ -383,13 +390,23 @@ async function load() {
   renderAll();
   if (!depot.setup) openOnboarding("new");
 }
+async function loadUniverse() {
+  if (uni.length) return;
+  try {
+    const r = await fetch(RAWK + "universe.json?t=" + Math.floor(Date.now() / 6e5));
+    if (!r.ok) return;
+    uni = await r.json();
+    for (const u of uni) { uniBy[u[0]] = u; u.k = (u[1] + " " + u[0]).toLowerCase(); }
+    $("q").placeholder = `${uni.length.toLocaleString("de-DE")} Aktien durchsuchen`;
+    if (depot) { renderMarket(); renderDepot(); if (apSym) renderAsset(); }
+  } catch (e) {}
+}
 function setToken(t) { token = t; try { t ? localStorage.setItem("depot_token", t) : localStorage.removeItem("depot_token"); } catch (e) {} }
 
 /* ---------- Anzeige ---------- */
 function rowsNow() {
-  const q = prices.quotes || {};
   return Object.entries(depot.positions).map(([s, p]) => {
-    const k = q[s] || {price: p.invested / p.shares, prev: p.invested / p.shares};
+    const k = quoteOf(s) || {price: p.invested / p.shares, prev: p.invested / p.shares};
     return {s, name: nameOf(s), shares: p.shares, val: p.shares * k.price, inv: p.invested, day: p.shares * (k.price - (k.prev ?? k.price))};
   }).sort((a, b) => b.val - a.val);
 }
@@ -459,14 +476,31 @@ function marketRow(c) {
     <div><div class="nm">${esc(c.n)}</div><div class="sb">${esc(c.c === "ETF" ? "ETF · " + c.k : c.s)}</div></div>
     <div class="rt"><b class="num">${q ? eur(q.price) : "–"}</b>${ch === null ? "" : `<span class="pill num ${cls(ch)}">${pct(ch)}</span>`}</div></button>`;
 }
+function uniRow(u) {
+  const ch = u[4] ? (u[3] / u[4] - 1) * 100 : null;
+  return `<button class="row" data-s="${esc(u[0])}">${logo(u[0], u[1])}
+    <div><div class="nm">${esc(u[1])}</div><div class="sb">Aktie · ${esc(u[0])}</div></div>
+    <div class="rt"><b class="num">${eur(u[3])}</b>${ch === null ? "" : `<span class="pill num ${cls(ch)}">${pct(ch)}</span>`}</div></button>`;
+}
 function renderMarket() {
   $("cats").innerHTML = CATS.map(([l, v]) => `<button class="chip${cat === v ? " on" : ""}" data-c="${v}">${l}</button>`).join("");
-  const q = $("q").value.trim().toLowerCase();
-  const list = catalog.filter(c => (!cat || c.c === cat) && (!q || (c.n + " " + c.k + " " + c.s).toLowerCase().includes(q)));
-  let html = list.map(marketRow).join("");
-  if (q) html += `<button class="row" data-free="${esc($("q").value.trim())}"><span class="logo" style="background:var(--card2)">?</span>
-    <div><div class="nm">„${esc($("q").value.trim())}“ überall suchen</div><div class="sb">Jede Aktie, jeder ETF oder Fonds · dauert ca. 1 Minute</div></div><div></div></button>`;
+  const raw = $("q").value.trim(), q = raw.toLowerCase();
+  const hit = c => (c.n + " " + c.k + " " + c.s + " " + (c.ln || "")).toLowerCase().includes(q);
+  const curated = catalog.filter(c => (!cat || c.c === cat) && (!q || hit(c)));
+  let html = curated.map(marketRow).join("");
+  let more = false;
+  if ((cat === "Aktie" || (q && !cat)) && uni.length) {
+    let list = q ? uni.filter(u => u.k.includes(q)) : uni;
+    if (q) { const ex = list.filter(u => u[0].toLowerCase() === q || u[0].toLowerCase().split(".")[0] === q); list = [...ex, ...list.filter(u => !ex.includes(u))]; }
+    more = list.length > shown;
+    html += list.slice(0, shown).map(uniRow).join("");
+  }
+  if (more) html += `<button class="row" id="more" style="grid-template-columns:1fr;text-align:center;color:var(--acc);font-weight:700">Mehr anzeigen</button>`;
+  if (q) html += `<button class="row" data-free="${esc(raw)}"><span class="logo" style="background:var(--card2)">?</span>
+    <div><div class="nm">„${esc(raw)}“ bei Yahoo suchen</div><div class="sb">Für ETFs, Fonds und alles andere · dauert ca. 1 Minute</div></div><div></div></button>`;
+  if (!cat && !q) html = `<div class="sb" style="padding:12px 16px 0">Beliebte Werte. Über die Suche findest du ${uni.length ? uni.length.toLocaleString("de-DE") + " Aktien" : "noch mehr"}.</div>` + html;
   $("market").innerHTML = html || `<div class="none">Nichts gefunden.</div>`;
+  const m = $("more"); if (m) m.onclick = () => { shown += 60; renderMarket(); };
 }
 
 function planAmt(a, rate) { return a.eur ? +a.eur : rate * (a.pct || 0) / 100; }
@@ -516,8 +550,8 @@ function show(v) {
 $("nav").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
 $("ranges").onclick = e => { const b = e.target.closest("button"); if (!b) return; range = +b.dataset.r;
   $("ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawChart(); };
-$("cats").onclick = e => { const b = e.target.closest(".chip"); if (b) { cat = b.dataset.c; renderMarket(); } };
-$("q").oninput = renderMarket;
+$("cats").onclick = e => { const b = e.target.closest(".chip"); if (b) { cat = b.dataset.c; shown = 60; renderMarket(); } };
+let qT; $("q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => { shown = 60; renderMarket(); }, 120); };
 document.addEventListener("click", e => {
   const r = e.target.closest(".row[data-s]"); if (r) return openAsset(r.dataset.s);
   const f = e.target.closest(".row[data-free]"); if (f) return openOrder(null, "buy", f.dataset.free);
@@ -533,13 +567,13 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (
 /* ---------- Wert-Seite mit Verlauf ---------- */
 const AP_RANGES = [["1W", 7], ["1M", 31], ["6M", 183], ["1J", 366], ["5J", 0]];
 let apSym = null, apData = null, apRange = 183, apRO = null;
-async function openAsset(sym) {
+async function openAsset(sym, fresh) {
   closeSheet();
   apSym = sym; apData = null;
   $("ap").classList.add("on"); $("ap").scrollTop = 0; document.body.style.overflow = "hidden";
   renderAsset();
   try {
-    const r = await fetch(RAW + "charts/" + sym.replace(/[^A-Za-z0-9.-]/g, "_") + ".json?t=" + Math.floor(Date.now() / 6e5), {cache: "no-store"});
+    const r = await fetch(RAW + "charts/" + sym.replace(/[^A-Za-z0-9.-]/g, "_") + ".json?t=" + (fresh ? Date.now() : Math.floor(Date.now() / 6e5)), {cache: "no-store"});
     const d = r.ok ? await r.json() : [];
     if (apSym === sym) { apData = d; renderAsset(); }
   } catch (e) { if (apSym === sym) { apData = []; renderAsset(); } }
@@ -549,7 +583,7 @@ function cutDate(days) { const c = new Date(Date.now() - days * 864e5); return `
 
 function renderAsset() {
   const sym = apSym; if (!sym) return;
-  const q = prices.quotes[sym], p = depot.positions[sym], name = nameOf(sym);
+  const q = quoteOf(sym), p = depot.positions[sym], name = nameOf(sym);
   const plan = ((depot.plan || {}).alloc || []).find(a => a.s === sym);
   let pts = apData ? apData.slice() : null;
   if (pts && q) { const t = today(); if (!pts.length || pts[pts.length - 1][0] < t) pts.push([t, q.price]); else pts[pts.length - 1] = [t, q.price]; }
@@ -564,11 +598,11 @@ function renderAsset() {
       <div class="tile"><span>Dein Gewinn</span><b class="num ${cls(g)}">${sign(g)}</b></div></div>`; }
   $("ap").innerHTML = `<div class="wrap">
     <div class="bar"><button class="icon press" id="apBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span></span></div>
-    <div class="sh-head" style="margin-top:6px">${logo(sym, name)}<div><div class="nm" style="font-size:20px;white-space:normal">${esc(name)}</div><div class="sb">${esc((catBy[sym] ? catBy[sym].c + " · " : "") + sym)}</div></div></div>
+    <div class="sh-head" style="margin-top:6px">${logo(sym, name)}<div><div class="nm" style="font-size:20px;white-space:normal">${esc(name)}</div><div class="sb">${esc((catBy[sym] ? catBy[sym].c : "Aktie") + " · " + sym)}</div></div></div>
     <div class="price num">${last ? eur(last) : "Kein Kurs"}</div>
     <div class="gain num ${ch === null ? "" : cls(ch)}" style="font-size:18px">${ch === null ? "&nbsp;" : `${sign(ch)} (${pct(ch / first * 100)}) in ${rl === "5J" ? "5 Jahren" : rl}`}</div>
     <div class="scrub num" id="apScrub">&nbsp;</div>
-    <div class="fig" id="apFig">${apData === null ? `<div class="spin"></div>` : (!pts || pts.length < 2) ? `<div class="empty">Für diesen Wert gibt es noch keinen Verlauf. Er kommt am Abend.</div>` : ""}</div>
+    <div class="fig" id="apFig">${apData === null ? `<div class="spin"></div>` : (!pts || pts.length < 2) ? `<div class="empty"><div>Noch kein Verlauf für diesen Wert.${token ? `<br><button class="chip press" id="apLoad" style="margin-top:12px">Verlauf laden (ca. 1 Minute)</button>` : ""}</div></div>` : ""}</div>
     <div class="ranges" id="apRanges">${AP_RANGES.map(([l, d]) => `<button data-r="${d}" class="${d === apRange ? "on" : ""}">${l}</button>`).join("")}</div>
     ${mine}
     ${plan ? `<div class="planbox"><div><div class="lbl">Sparplan</div><b class="num">${esc(planLabel(plan, depot.plan.rate))}</b></div><button class="chip press" id="apPlanEdit">Ändern</button></div>` : ""}
@@ -580,6 +614,11 @@ function renderAsset() {
   $("apBuy").onclick = () => openOrder(sym, "buy");
   if (p) $("apSell").onclick = () => openOrder(sym, "sell");
   const pb = $("apPlan") || $("apPlanEdit"); if (pb) pb.onclick = () => openPlanSheet(sym);
+  const ld = $("apLoad"); if (ld) ld.onclick = async () => {
+    ld.disabled = true; ld.textContent = "Wird geladen …";
+    try { const t = await viaIssue("CHART | " + sym); if (/^Fehler/.test(t)) throw new Error(t); openAsset(sym, true); }
+    catch (e) { ld.disabled = false; ld.textContent = "Nochmal versuchen"; toast(e.message); }
+  };
   if (pts && pts.length >= 2) drawAsset(pts);
 }
 
@@ -649,7 +688,7 @@ function amountSheet({title, sub, base, baseLabel, eurChips, pctChips, unitInfo,
 function openOrder(sym, side, free) {
   if (!token) { closeSheet(); return openOnboarding("token"); }
   const name = sym ? nameOf(sym) : free;
-  const p = sym && depot.positions[sym], q = sym && prices.quotes[sym];
+  const p = sym && depot.positions[sym], q = sym && quoteOf(sym);
   const base = side === "sell" ? (p && q ? p.shares * q.price : 0) : Math.max(0, depot.cash - 1);
   amountSheet({
     title: `${logo(sym || "?", name)}<div><div class="nm" style="font-size:19px;white-space:normal">${side === "buy" ? "Kaufen" : "Verkaufen"}: ${esc(name)}</div>
@@ -705,7 +744,7 @@ async function execute(sym, side, amount, free) {
   openSheet(`<div class="spin"></div><div class="info">${side === "buy" ? "Kaufe" : "Verkaufe"} ${esc(name)} …</div>`);
   try {
     let text;
-    const q = sym && prices.quotes[sym];
+    const q = sym && quoteOf(sym);
     if (q) {
       if (side === "buy") {
         const amt = amount === "all" ? +(depot.cash - 1).toFixed(2) : amount;

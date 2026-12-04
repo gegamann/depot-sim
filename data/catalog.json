@@ -130,266 +130,304 @@
 "n": "Apple",
 "k": "Apple",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Apple Inc."
 },
 {
 "s": "MSFT",
 "n": "Microsoft",
 "k": "Microsoft",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Microsoft Corporation"
 },
 {
 "s": "NVDA",
 "n": "Nvidia",
 "k": "Nvidia",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "NVIDIA Corporation"
 },
 {
 "s": "AMZN",
 "n": "Amazon",
 "k": "Amazon",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Amazon.com, Inc."
 },
 {
 "s": "GOOGL",
 "n": "Alphabet (Google)",
 "k": "Alphabet (Google)",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Alphabet Inc."
 },
 {
 "s": "META",
 "n": "Meta",
 "k": "Meta",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Meta Platforms, Inc."
 },
 {
 "s": "TSLA",
 "n": "Tesla",
 "k": "Tesla",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Tesla, Inc."
 },
 {
 "s": "NFLX",
 "n": "Netflix",
 "k": "Netflix",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Netflix, Inc."
 },
 {
 "s": "AMD",
 "n": "AMD",
 "k": "AMD",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Advanced Micro Devices, Inc."
 },
 {
 "s": "PLTR",
 "n": "Palantir",
 "k": "Palantir",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Palantir Technologies Inc."
 },
 {
 "s": "AVGO",
 "n": "Broadcom",
 "k": "Broadcom",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Broadcom Inc."
 },
 {
 "s": "JPM",
 "n": "JPMorgan",
 "k": "JPMorgan",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "JPMorgan Chase & Co."
 },
 {
 "s": "V",
 "n": "Visa",
 "k": "Visa",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Visa Inc."
 },
 {
 "s": "KO",
 "n": "Coca-Cola",
 "k": "Coca-Cola",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "The Coca-Cola Company"
 },
 {
 "s": "MCD",
 "n": "McDonald's",
 "k": "McDonald's",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "McDonald's Corporation"
 },
 {
 "s": "DIS",
 "n": "Disney",
 "k": "Disney",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "The Walt Disney Company"
 },
 {
 "s": "NKE",
 "n": "Nike",
 "k": "Nike",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "NIKE, Inc."
 },
 {
 "s": "BRK-B",
 "n": "Berkshire Hathaway",
 "k": "Berkshire Hathaway",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Berkshire Hathaway Inc."
 },
 {
 "s": "LLY",
 "n": "Eli Lilly",
 "k": "Eli Lilly",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Eli Lilly and Company"
 },
 {
 "s": "NVO",
 "n": "Novo Nordisk",
 "k": "Novo Nordisk",
 "c": "Aktie",
-"cur": "USD"
+"cur": "USD",
+"ln": "Novo Nordisk A/S"
 },
 {
 "s": "ASML.AS",
 "n": "ASML",
 "k": "ASML",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "ASML Holding N.V."
 },
 {
 "s": "SAP.DE",
 "n": "SAP",
 "k": "SAP",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "SAP SE"
 },
 {
 "s": "SIE.DE",
 "n": "Siemens",
 "k": "Siemens",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Siemens Aktiengesellschaft"
 },
 {
 "s": "ALV.DE",
 "n": "Allianz",
 "k": "Allianz",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Allianz SE"
 },
 {
 "s": "RHM.DE",
 "n": "Rheinmetall",
 "k": "Rheinmetall",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Rheinmetall AG"
 },
 {
 "s": "DTE.DE",
 "n": "Deutsche Telekom",
 "k": "Deutsche Telekom",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Deutsche Telekom AG"
 },
 {
 "s": "MBG.DE",
 "n": "Mercedes-Benz",
 "k": "Mercedes-Benz",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Mercedes-Benz Group AG"
 },
 {
 "s": "BMW.DE",
 "n": "BMW",
 "k": "BMW",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Bayerische Motoren Werke Aktiengesellschaft"
 },
 {
 "s": "VOW3.DE",
 "n": "Volkswagen",
 "k": "Volkswagen",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Volkswagen AG"
 },
 {
 "s": "BAS.DE",
 "n": "BASF",
 "k": "BASF",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "BASF SE"
 },
 {
 "s": "BAYN.DE",
 "n": "Bayer",
 "k": "Bayer",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Bayer Aktiengesellschaft"
 },
 {
 "s": "ADS.DE",
 "n": "Adidas",
 "k": "Adidas",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "adidas AG"
 },
 {
 "s": "DBK.DE",
 "n": "Deutsche Bank",
 "k": "Deutsche Bank",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Deutsche Bank Aktiengesellschaft"
 },
 {
 "s": "IFX.DE",
 "n": "Infineon",
 "k": "Infineon",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Infineon Technologies AG"
 },
 {
 "s": "AIR.DE",
 "n": "Airbus",
 "k": "Airbus",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Airbus SE"
 },
 {
 "s": "MUV2.DE",
 "n": "Munich Re",
 "k": "Munich Re",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Münchener Rückversicherungs-Gesellschaft Aktiengesellschaft in München"
 },
 {
 "s": "ENR.DE",
 "n": "Siemens Energy",
 "k": "Siemens Energy",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Siemens Energy AG"
 },
 {
 "s": "P911.DE",
 "n": "Porsche",
 "k": "Porsche",
 "c": "Aktie",
-"cur": "EUR"
+"cur": "EUR",
+"ln": "Dr. Ing. h.c. F. Porsche AG"
 },
 {
 "s": "BTC-EUR",
