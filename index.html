@@ -169,6 +169,18 @@ nav button:active svg{transform:scale(.85)}
   font-weight:600;padding:12px 18px;border-radius:14px;transition:opacity .3s,transform .4s var(--spring);pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* Wert-Seite (ganzer Bildschirm) */
+.ap{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;display:none}
+.ap.on{display:block;animation:apin .45s var(--ease)}
+@keyframes apin{from{opacity:0;transform:translateX(40px)}}
+.ap .wrap{max-width:640px;margin:0 auto;padding:16px 18px calc(40px + var(--safe))}
+.ap .fig{height:240px;touch-action:pan-y}
+.scrub{color:var(--sub);font-size:15px;min-height:1.5em}
+.tog{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:12px;padding:3px;max-width:180px;margin:4px auto 0}
+.tog button{min-height:38px;border-radius:10px;font-weight:700;color:var(--sub);transition:background .25s,color .25s}
+.tog button.on{background:var(--ink);color:var(--bg)}
+.planbox{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -228,6 +240,7 @@ nav button:active svg{transform:scale(.85)}
   <button data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Aufträge</button>
 </div></nav>
 
+<div class="ap" id="ap"></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="ob" id="ob"></div>
@@ -240,13 +253,6 @@ const RAW = `https://raw.githubusercontent.com/${REPO}/main/data/`;
 const API = `https://api.github.com/repos/${REPO}/`;
 const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Depot-Seite&description=Kaufen%20auf%20der%20Depot-Seite&target_name=gegamann&expires_in=none&contents=write&issues=write";
 const CATS = [["Alle", ""], ["ETFs", "ETF"], ["Aktien", "Aktie"], ["Krypto", "Krypto"], ["Rohstoffe", "Rohstoff"]];
-const PRESETS = [
-  ["Ganz einfach", "100 % MSCI World", [["EUNL.DE", 100]]],
-  ["Welt + Schwellenländer", "70 % MSCI World, 30 % Emerging Markets", [["EUNL.DE", 70], ["IS3N.DE", 30]]],
-  ["Mit Tech-Schub", "60 % MSCI World, 30 % Nasdaq 100, 10 % Gold", [["EUNL.DE", 60], ["EXXT.DE", 30], ["4GLD.DE", 10]]],
-  ["Mutig", "50 % All-World, 25 % Nasdaq 100, 15 % Bitcoin, 10 % Gold", [["VWCE.DE", 50], ["EXXT.DE", 25], ["BTC-EUR", 15], ["4GLD.DE", 10]]]
-];
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur = v => (+v || 0).toLocaleString("de-DE", {style:"currency", currency:"EUR"});
@@ -463,24 +469,29 @@ function renderMarket() {
   $("market").innerHTML = html || `<div class="none">Nichts gefunden.</div>`;
 }
 
+function planAmt(a, rate) { return a.eur ? +a.eur : rate * (a.pct || 0) / 100; }
+function planLabel(a, rate) { return a.eur ? `${eur(a.eur)} / Monat` : `${a.pct} % = ${eur(planAmt(a, rate))} / Monat`; }
 function renderPlan() {
-  const p = depot.plan || {rate: 0, alloc: []};
-  const sum = p.alloc.reduce((a, x) => a + x.pct, 0);
+  const p = depot.plan || {rate: 0, alloc: []}, al = p.alloc || [];
+  const used = al.reduce((x, a) => x + planAmt(a, p.rate), 0);
   $("v-plan").innerHTML = `
     <div class="card">
       <div class="lbl">Sparrate</div>
       <div class="big2 num">${eur(p.rate)}<span style="font-size:20px;color:var(--sub);font-weight:600"> / Monat</span></div>
-      <div class="lbl" style="margin-top:6px">${p.rate > 0 && p.next ? `Nächste Ausführung: ${esc(fmtDate(p.next))}` : "Kein Sparplan aktiv"}</div>
+      <div class="lbl" style="margin-top:6px">${p.next ? `Nächste Ausführung: ${esc(fmtDate(p.next))}` : "Noch kein Termin"}</div>
+      <div class="btns"><button class="btn sec press" id="editPlan">Sparrate ändern</button></div>
     </div>
-    <h2 class="sec">Aufteilung</h2>
-    <div class="card"><div class="alloc">${p.alloc.length ? p.alloc.map(a => `<div class="al">${logo(a.s, nameOf(a.s))}
-      <div><div class="nm">${esc(nameOf(a.s))}</div><div class="meter"><i style="width:${Math.min(100, a.pct)}%"></i></div></div>
-      <b class="num">${a.pct} %</b></div>`).join("") : `<div class="none">Keine Aufteilung. Die Sparrate bleibt als Bargeld.</div>`}
-      ${p.alloc.length && sum < 100 ? `<div class="lbl">${100 - sum} % bleiben als Bargeld.</div>` : ""}</div></div>
-    <div class="btns"><button class="btn press" id="editPlan">Sparplan ändern</button></div>
+    <h2 class="sec">Deine Sparpläne</h2>
+    ${al.length ? `<div class="list">${al.map(a => `<button class="row" data-plan="${esc(a.s)}">${logo(a.s, nameOf(a.s))}
+      <div><div class="nm">${esc(nameOf(a.s))}</div><div class="sb">${esc(planLabel(a, p.rate))}</div></div><div></div></button>`).join("")}</div>
+      <div class="lbl" style="margin:10px 4px 0">${used > p.rate + 0.005 ? `Achtung: Zusammen ${eur(used)}. Das ist mehr als deine Sparrate. Der Rest kommt aus dem Bargeld.`
+        : `Zusammen ${eur(used)} von ${eur(p.rate)}. ${p.rate - used > 0.005 ? eur(p.rate - used) + " bleiben als Bargeld." : ""}`}</div>`
+      : `<div class="card none">Noch kein Sparplan.<br>Such dir einen Wert aus und drück dort auf <b>Sparplan</b>.
+        <div class="btns"><button class="btn press" id="goTrade2">Wert suchen</button></div></div>`}
     <div class="tiles"><div class="tile"><span>Startkapital</span><b class="num">${eur(depot.start)}</b></div>
       <div class="tile"><span>Gestartet am</span><b>${esc(fmtDate(depot.created))}</b></div></div>`;
   $("editPlan").onclick = () => token ? openOnboarding("edit") : openOnboarding("token");
+  const g = $("goTrade2"); if (g) g.onclick = () => show("trade");
 }
 
 function renderOrders() {
@@ -510,58 +521,183 @@ $("q").oninput = renderMarket;
 document.addEventListener("click", e => {
   const r = e.target.closest(".row[data-s]"); if (r) return openAsset(r.dataset.s);
   const f = e.target.closest(".row[data-free]"); if (f) return openOrder(null, "buy", f.dataset.free);
+  const pl = e.target.closest(".row[data-plan]"); if (pl) return openAsset(pl.dataset.plan);
 });
 
 /* ---------- Bottom-Sheet ---------- */
 function openSheet(html) { $("sheet").innerHTML = `<div class="grab"></div>` + html; $("sheet").classList.add("on"); $("shade").classList.add("on"); }
 function closeSheet() { $("sheet").classList.remove("on"); $("shade").classList.remove("on"); }
 $("shade").onclick = closeSheet;
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("sheet").classList.contains("on")) closeSheet(); else if (apSym) closeAsset(); });
 
-function openAsset(sym) {
+/* ---------- Wert-Seite mit Verlauf ---------- */
+const AP_RANGES = [["1W", 7], ["1M", 31], ["6M", 183], ["1J", 366], ["5J", 0]];
+let apSym = null, apData = null, apRange = 183, apRO = null;
+async function openAsset(sym) {
+  closeSheet();
+  apSym = sym; apData = null;
+  $("ap").classList.add("on"); $("ap").scrollTop = 0; document.body.style.overflow = "hidden";
+  renderAsset();
+  try {
+    const r = await fetch(RAW + "charts/" + sym.replace(/[^A-Za-z0-9.-]/g, "_") + ".json?t=" + Math.floor(Date.now() / 6e5), {cache: "no-store"});
+    const d = r.ok ? await r.json() : [];
+    if (apSym === sym) { apData = d; renderAsset(); }
+  } catch (e) { if (apSym === sym) { apData = []; renderAsset(); } }
+}
+function closeAsset() { $("ap").classList.remove("on"); document.body.style.overflow = ""; apSym = null; if (apRO) apRO.disconnect(); }
+function cutDate(days) { const c = new Date(Date.now() - days * 864e5); return `${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,"0")}-${String(c.getDate()).padStart(2,"0")}`; }
+
+function renderAsset() {
+  const sym = apSym; if (!sym) return;
   const q = prices.quotes[sym], p = depot.positions[sym], name = nameOf(sym);
-  const ch = q && q.prev ? (q.price / q.prev - 1) * 100 : null;
+  const plan = ((depot.plan || {}).alloc || []).find(a => a.s === sym);
+  let pts = apData ? apData.slice() : null;
+  if (pts && q) { const t = today(); if (!pts.length || pts[pts.length - 1][0] < t) pts.push([t, q.price]); else pts[pts.length - 1] = [t, q.price]; }
+  if (pts && apRange) { const c = cutDate(apRange); const f = pts.filter(x => x[0] >= c); if (f.length >= 2) pts = f; }
+  const last = q ? q.price : pts && pts.length ? pts[pts.length - 1][1] : null;
+  const first = pts && pts.length > 1 ? pts[0][1] : null;
+  const ch = first ? last - first : null;
+  const rl = AP_RANGES.find(r => r[1] === apRange)[0];
   let mine = "";
   if (p && q) { const v = p.shares * q.price, g = v - p.invested;
     mine = `<div class="tiles"><div class="tile"><span>Dein Bestand</span><b class="num">${eur(v)}</b></div>
-      <div class="tile"><span>Gewinn</span><b class="num ${cls(g)}">${sign(g)}</b></div></div>`; }
-  openSheet(`<div class="sh-head">${logo(sym, name)}<div><div class="nm" style="font-size:19px;white-space:normal">${esc(name)}</div><div class="sb">${esc(sym)}</div></div></div>
-    <div class="price num">${q ? eur(q.price) : "Kein Kurs"}</div>
-    ${ch === null ? "" : `<div class="gain num ${cls(ch)}" style="font-size:17px">${pct(ch)} heute</div>`}
+      <div class="tile"><span>Dein Gewinn</span><b class="num ${cls(g)}">${sign(g)}</b></div></div>`; }
+  $("ap").innerHTML = `<div class="wrap">
+    <div class="bar"><button class="icon press" id="apBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span></span></div>
+    <div class="sh-head" style="margin-top:6px">${logo(sym, name)}<div><div class="nm" style="font-size:20px;white-space:normal">${esc(name)}</div><div class="sb">${esc((catBy[sym] ? catBy[sym].c + " · " : "") + sym)}</div></div></div>
+    <div class="price num">${last ? eur(last) : "Kein Kurs"}</div>
+    <div class="gain num ${ch === null ? "" : cls(ch)}" style="font-size:18px">${ch === null ? "&nbsp;" : `${sign(ch)} (${pct(ch / first * 100)}) in ${rl === "5J" ? "5 Jahren" : rl}`}</div>
+    <div class="scrub num" id="apScrub">&nbsp;</div>
+    <div class="fig" id="apFig">${apData === null ? `<div class="spin"></div>` : (!pts || pts.length < 2) ? `<div class="empty">Für diesen Wert gibt es noch keinen Verlauf. Er kommt am Abend.</div>` : ""}</div>
+    <div class="ranges" id="apRanges">${AP_RANGES.map(([l, d]) => `<button data-r="${d}" class="${d === apRange ? "on" : ""}">${l}</button>`).join("")}</div>
     ${mine}
-    <div class="btns ${p ? "two" : ""}"><button class="btn press" id="sBuy">Kaufen</button>${p ? `<button class="btn sec press" id="sSell">Verkaufen</button>` : ""}</div>`);
-  $("sBuy").onclick = () => openOrder(sym, "buy");
-  if (p) $("sSell").onclick = () => openOrder(sym, "sell");
+    ${plan ? `<div class="planbox"><div><div class="lbl">Sparplan</div><b class="num">${esc(planLabel(plan, depot.plan.rate))}</b></div><button class="chip press" id="apPlanEdit">Ändern</button></div>` : ""}
+    <div class="btns ${p ? "two" : ""}"><button class="btn press" id="apBuy">Kaufen</button>${p ? `<button class="btn sec press" id="apSell">Verkaufen</button>` : ""}</div>
+    ${plan ? "" : `<div class="btns"><button class="btn sec press" id="apPlan">Sparplan anlegen</button></div>`}
+  </div>`;
+  $("apBack").onclick = closeAsset;
+  $("apRanges").onclick = e => { const b = e.target.closest("button"); if (b) { apRange = +b.dataset.r; renderAsset(); } };
+  $("apBuy").onclick = () => openOrder(sym, "buy");
+  if (p) $("apSell").onclick = () => openOrder(sym, "sell");
+  const pb = $("apPlan") || $("apPlanEdit"); if (pb) pb.onclick = () => openPlanSheet(sym);
+  if (pts && pts.length >= 2) drawAsset(pts);
+}
+
+function drawAsset(pts) {
+  const fig = $("apFig"), scrub = $("apScrub");
+  const draw = () => {
+    const W = fig.clientWidth, H = fig.clientHeight, P = 6;
+    const vs = pts.map(x => x[1]);
+    let lo = Math.min(...vs), hi = Math.max(...vs); if (hi - lo < 1e-9) { lo *= .99; hi *= 1.01; }
+    const x = i => P + i * (W - 2 * P) / (pts.length - 1);
+    const y = v => P + (hi - v) * (H - 2 * P - 22) / (hi - lo);
+    const line = vs.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    const col = vs[vs.length - 1] >= vs[0] ? "var(--up)" : "var(--down)";
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kursverlauf">
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line}L${x(pts.length - 1)},${H - 22}L${x(0)},${H - 22}Z" fill="url(#ag)"/>
+      <path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <line id="apL" x1="0" x2="0" y1="0" y2="${H - 22}" stroke="var(--sub)" stroke-width="1" opacity="0"/>
+      <circle id="apC" r="6" fill="${col}" stroke="var(--bg)" stroke-width="2" opacity="0"/>
+      <text x="0" y="${H - 2}" fill="var(--sub)" font-size="13">${esc(fmtDate(pts[0][0]))}</text>
+      <text x="${W}" y="${H - 2}" fill="var(--sub)" font-size="13" text-anchor="end">${esc(fmtDate(pts[pts.length - 1][0]))}</text></svg>`;
+    const svg = fig.querySelector("svg"), L = $("apL"), C = $("apC");
+    const move = e => { const r = svg.getBoundingClientRect(); const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left - P) / (W - 2 * P) * (pts.length - 1))));
+      L.setAttribute("x1", x(i)); L.setAttribute("x2", x(i)); L.setAttribute("opacity", ".6");
+      C.setAttribute("cx", x(i)); C.setAttribute("cy", y(vs[i])); C.setAttribute("opacity", "1");
+      scrub.textContent = `${fmtDate(pts[i][0])}: ${eur(vs[i])}`; };
+    const leave = () => { L.setAttribute("opacity", "0"); C.setAttribute("opacity", "0"); scrub.innerHTML = "&nbsp;"; };
+    svg.onpointermove = move; svg.onpointerdown = move; svg.onpointerleave = leave; svg.onpointerup = e => { if (e.pointerType !== "mouse") leave(); };
+  };
+  draw();
+  if (apRO) apRO.disconnect();
+  apRO = new ResizeObserver(draw); apRO.observe(fig);
+}
+
+/* ---------- Kaufen / Verkaufen mit € oder % ---------- */
+function amountSheet({title, sub, base, baseLabel, eurChips, pctChips, unitInfo, button, onGo, extra = ""}) {
+  openSheet(`<div class="sh-head">${title}</div>
+    <div class="tog" id="aTog"><button class="on" data-m="eur">€</button><button data-m="pct">%</button></div>
+    <div class="amt"><input id="aIn" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Betrag"><span id="aUnit">€</span></div>
+    <div class="qchips" id="aChips"></div>
+    <div class="info" id="aInfo">${esc(sub)}</div>
+    <div class="btns"><button class="btn press" id="aGo" disabled>${esc(button)}</button>${extra}</div>`);
+  const inp = $("aIn"), go = $("aGo"), info = $("aInfo"), f = fit(inp);
+  let mode = "eur";
+  const val = () => { const n = parseEuro(inp.value); if (!(n > 0)) return 0; return mode === "eur" ? n : base * Math.min(n, 100) / 100; };
+  const chips = () => { $("aChips").innerHTML = (mode === "eur" ? eurChips.map(c => `<button class="chip press" data-a="${c}">${c} €</button>`)
+      : pctChips.map(c => `<button class="chip press" data-a="${c}">${c} %</button>`)).join(""); };
+  const check = () => {
+    const v = val(), n = parseEuro(inp.value);
+    const over = mode === "pct" ? n > 100 : (base !== null && v > base + 0.001);
+    const ok = v > 0 && !over;
+    go.disabled = !ok;
+    info.className = "info" + (over ? " err" : "");
+    info.textContent = over ? (mode === "pct" ? "Höchstens 100 %" : `Mehr als ${baseLabel}`) : ok ? unitInfo(v, mode, n) : sub;
+    go.textContent = ok ? `${button} · ${eur(v)}` : button;
+  };
+  $("aTog").onclick = e => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.m;
+    $("aTog").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("aUnit").textContent = mode === "eur" ? "€" : "%";
+    inp.value = ""; f(); chips(); check(); inp.focus({preventScroll: true}); };
+  $("aChips").onclick = e => { const b = e.target.closest(".chip"); if (b) { inp.value = b.dataset.a; f(); check(); } };
+  inp.oninput = check;
+  go.onclick = () => onGo(val(), mode, parseEuro(inp.value));
+  chips();
+  setTimeout(() => inp.focus({preventScroll: true}), 450);
 }
 
 function openOrder(sym, side, free) {
   if (!token) { closeSheet(); return openOnboarding("token"); }
   const name = sym ? nameOf(sym) : free;
   const p = sym && depot.positions[sym], q = sym && prices.quotes[sym];
-  const max = side === "sell" && p && q ? p.shares * q.price : depot.cash - 1;
-  const chips = side === "buy" ? [50, 100, 250, 500, 1000] : [50, 100, 250, 500];
-  openSheet(`<div class="sh-head">${logo(sym || "?", name)}<div><div class="nm" style="font-size:19px;white-space:normal">${side === "buy" ? "Kaufen" : "Verkaufen"}: ${esc(name)}</div>
-      <div class="sb">${side === "buy" ? "Verfügbar " + eur(depot.cash) : "Bestand " + eur(max)}</div></div></div>
-    <div class="amt"><input id="oAmt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Betrag in Euro"><span>€</span></div>
-    <div class="qchips">${chips.map(c => `<button class="chip press" data-a="${c}">${c} €</button>`).join("")}<button class="chip press" data-a="max">${side === "buy" ? "Alles" : "Alles"}</button></div>
-    <div class="info" id="oInfo">Gebühr 1 €</div>
-    <div class="btns"><button class="btn press" id="oGo" disabled>${side === "buy" ? "Kaufen" : "Verkaufen"}</button></div>`);
-  const inp = $("oAmt"), go = $("oGo"), info = $("oInfo");
-  const f = fit(inp);
-  let all = false;
-  const check = () => {
-    const v = all ? max : parseEuro(inp.value);
-    const ok = v > 0 && (all || v <= max + 0.001);
-    go.disabled = !ok;
-    info.className = "info" + (v > max + 0.001 ? " err" : "");
-    info.textContent = v > max + 0.001 ? (side === "buy" ? "Zu wenig Bargeld" : "Mehr als dein Bestand") : (ok ? `${side === "buy" ? "Kaufen" : "Verkaufen"} für ${eur(v)} · Gebühr 1 €` : "Gebühr 1 €");
-    go.textContent = ok ? `${side === "buy" ? "Kaufen" : "Verkaufen"} für ${eur(v)}` : (side === "buy" ? "Kaufen" : "Verkaufen");
-  };
-  inp.oninput = () => { all = false; check(); };
-  $("sheet").querySelector(".qchips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return;
-    all = b.dataset.a === "max"; inp.value = all ? String(Math.floor(max * 100) / 100).replace(".", ",") : b.dataset.a; f(); check(); };
-  go.onclick = () => execute(sym, side, all ? "all" : parseEuro(inp.value), free);
-  setTimeout(() => inp.focus({preventScroll: true}), 450);
+  const base = side === "sell" ? (p && q ? p.shares * q.price : 0) : Math.max(0, depot.cash - 1);
+  amountSheet({
+    title: `${logo(sym || "?", name)}<div><div class="nm" style="font-size:19px;white-space:normal">${side === "buy" ? "Kaufen" : "Verkaufen"}: ${esc(name)}</div>
+      <div class="sb">${side === "buy" ? "Bargeld " + eur(depot.cash) : "Bestand " + eur(base)}</div></div>`,
+    sub: side === "buy" ? "Betrag in € oder % von deinem Bargeld · Gebühr 1 €" : "Betrag in € oder % von deinem Bestand · Gebühr 1 €",
+    base, baseLabel: side === "buy" ? "dein Bargeld" : "dein Bestand",
+    eurChips: side === "buy" ? [50, 100, 250, 500, 1000] : [50, 100, 250, 500],
+    pctChips: [10, 25, 50, 75, 100],
+    unitInfo: (v, m, n) => (m === "pct" ? `${n} % = ${eur(v)}` : eur(v)) + " · Gebühr 1 €",
+    button: side === "buy" ? "Kaufen" : "Verkaufen",
+    onGo: (v, m, n) => execute(sym, side, m === "pct" && n >= 100 ? "all" : Math.round(v * 100) / 100, free)
+  });
+}
+
+function openPlanSheet(sym) {
+  if (!token) { closeSheet(); return openOnboarding("token"); }
+  const name = nameOf(sym), plan = depot.plan || {rate: 0, alloc: []};
+  const ex = (plan.alloc || []).find(a => a.s === sym);
+  amountSheet({
+    title: `${logo(sym, name)}<div><div class="nm" style="font-size:19px;white-space:normal">Sparplan: ${esc(name)}</div>
+      <div class="sb">Sparrate ${eur(plan.rate)} / Monat · am ${plan.day || 1}.</div></div>`,
+    sub: "Jeden Monat in € oder % deiner Sparrate · ohne Gebühr",
+    base: plan.rate > 0 ? plan.rate : null, baseLabel: "deine Sparrate",
+    eurChips: [25, 50, 100, 200], pctChips: [10, 25, 50, 70, 100],
+    unitInfo: (v, m, n) => m === "pct" ? `${n} % = ${eur(v)} pro Monat` : `${eur(v)} pro Monat`,
+    button: ex ? "Sparplan speichern" : "Sparplan anlegen",
+    extra: ex ? `<button class="btn red press" id="aDel">Sparplan löschen</button>` : "",
+    onGo: async (v, m, n) => {
+      const entry = m === "pct" ? {s: sym, pct: n} : {s: sym, eur: Math.round(v * 100) / 100};
+      await savePlanEntry(sym, entry);
+    }
+  });
+  if (plan.rate <= 0) { /* ohne Sparrate geht nur € */ $("aTog").style.display = "none"; }
+  const d = $("aDel"); if (d) d.onclick = () => savePlanEntry(sym, null);
+}
+
+async function savePlanEntry(sym, entry) {
+  openSheet(`<div class="spin"></div><div class="info">Speichere …</div>`);
+  try {
+    await mutate(d => {
+      d.plan = d.plan || {rate: 0, day: 1, alloc: [], next: null};
+      d.plan.alloc = (d.plan.alloc || []).filter(a => a.s !== sym);
+      if (entry) d.plan.alloc.push(entry);
+      if (!d.plan.next) d.plan.next = nextDate(d.plan.day || 1);
+    }, entry ? `Sparplan ${nameOf(sym)}` : `Sparplan ${nameOf(sym)} geloescht`);
+    closeSheet(); renderAll(); if (apSym) renderAsset();
+    toast(entry ? "Sparplan gespeichert" : "Sparplan gelöscht");
+  } catch (e) { closeSheet(); toast(e.message); }
 }
 
 async function execute(sym, side, amount, free) {
@@ -592,6 +728,7 @@ async function execute(sym, side, amount, free) {
       <h2 style="font-size:28px">${side === "buy" ? "Gekauft" : "Verkauft"}</h2><div class="info" style="margin-top:8px">${esc(name)}<br>${esc(text)}</div></div>
       <div class="btns"><button class="btn sec press" id="dOk">Fertig</button></div>`);
     $("dOk").onclick = closeSheet;
+    if (apSym) renderAsset();
   } catch (e) {
     openSheet(`<div class="done"><h2 style="font-size:26px">Hat nicht geklappt</h2><div class="info err" style="margin-top:10px">${esc(e.message)}</div></div>
       <div class="btns"><button class="btn sec press" id="dOk">Schließen</button></div>`);
@@ -636,11 +773,9 @@ $("gear").onclick = () => {
 let ob = null;
 function openOnboarding(mode) {
   const p = depot.plan || {};
-  ob = {mode, i: 0, start: mode === "new" ? 10000 : depot.start, rate: p.rate ?? 100, day: p.day || 1,
-        alloc: (p.alloc || []).map(a => ({...a}))};
-  ob.steps = mode === "new" ? ["hi", "start", "rate", "alloc", ...(token ? [] : ["token"]), "sum"]
-           : mode === "edit" ? ["rate", "alloc", "sum"] : ["token"];
-  if (mode === "new" && !ob.alloc.length) ob.alloc = [{s: "EUNL.DE", pct: 70}, {s: "IS3N.DE", pct: 30}];
+  ob = {mode, i: 0, start: mode === "new" ? 10000 : depot.start, rate: p.rate ?? 100, day: p.day || 1};
+  ob.steps = mode === "new" ? ["hi", "start", "rate", ...(token ? [] : ["token"]), "sum"]
+           : mode === "edit" ? ["rate", "sum"] : ["token"];
   $("ob").classList.add("on");
   document.body.style.overflow = "hidden";
   renderOb();
@@ -658,28 +793,18 @@ function renderOb() {
       <path d="M0 170 L40 150 L80 158 L120 120 L160 128 L200 86 L240 96 L280 50 L320 30" fill="none" stroke="#6d8dff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="320" cy="30" r="8" fill="#2fd27a"/></svg>
       <h2>Dein Depot.<br>Mit Spielgeld.</h2>
-      <p>Echte Kurse, kein echtes Geld. Stell dein Startkapital und deinen Sparplan ein. Dann siehst du jeden Monat, was daraus wird.</p>`;
+      <p>Echte Kurse, kein echtes Geld. Stell dein Startkapital und deine Sparrate ein. Dann kaufst du, was du willst.</p>`;
     next = "Los geht's";
   } else if (st === "start") {
     body = `<h2>Wie viel Startkapital?</h2><p>Das Geld, mit dem du startest.</p>
       <div class="amt"><input id="obIn" inputmode="decimal" value="${String(ob.start).replace(".", ",")}" aria-label="Startkapital"><span>€</span></div>
       <div class="qchips">${[0, 1000, 5000, 10000, 25000].map(v => `<button class="chip press" data-v="${v}">${eur0(v)}</button>`).join("")}</div>`;
   } else if (st === "rate") {
-    body = `<h2>Wie viel sparst du pro Monat?</h2><p>Kommt jeden Monat automatisch dazu und wird investiert. Ohne Gebühr.</p>
+    body = `<h2>Wie viel sparst du pro Monat?</h2><p>Kommt jeden Monat automatisch als Bargeld dazu. Was davon gekauft wird, legst du bei jedem Wert selbst fest.</p>
       <div class="amt"><input id="obIn" inputmode="decimal" value="${String(ob.rate).replace(".", ",")}" aria-label="Sparrate pro Monat"><span>€</span></div>
       <div class="qchips">${[0, 25, 50, 100, 250, 500].map(v => `<button class="chip press" data-v="${v}">${eur0(v)}</button>`).join("")}</div>
       <p style="text-align:center;margin-top:22px">Ausführung am</p>
       <div class="days">${[1, 15].map(d => `<button class="chip press${ob.day === d ? " on" : ""}" data-d="${d}">${d}. des Monats</button>`).join("")}</div>`;
-  } else if (st === "alloc") {
-    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
-    body = `<h2>Wie soll dein Geld verteilt werden?</h2><p>Gilt fürs Startkapital und jede Sparrate. Der Rest bleibt Bargeld.</p>
-      <div class="presets">${PRESETS.map((p, i) => `<button class="preset" data-p="${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></button>`).join("")}</div>
-      <div class="list">${ob.alloc.map((a, i) => `<div class="row" style="grid-template-columns:44px minmax(0,1fr) auto">${logo(a.s, nameOf(a.s))}
-        <div><div class="nm">${esc(nameOf(a.s))}</div><div class="sb">${eur(ob.start * a.pct / 100)} Start · ${eur(ob.rate * a.pct / 100)} / Monat</div></div>
-        <div class="pct"><button data-m="${i}" aria-label="weniger">−</button><b class="num">${a.pct} %</b><button data-pl="${i}" aria-label="mehr">+</button></div></div>`).join("")
-        || `<div class="none">Noch nichts gewählt. Alles bleibt Bargeld.</div>`}</div>
-      <div class="btns"><button class="btn sec press" id="obAdd">+ Wert hinzufügen</button></div>
-      <div class="sum"><span>Verteilt</span><span class="num ${sum > 100 ? "down" : ""}">${sum} %${sum > 100 ? " (zu viel!)" : sum < 100 ? ` · ${100 - sum} % Bargeld` : ""}</span></div>`;
   } else if (st === "token") {
     body = `<h2>Einmal verbinden</h2><p>Damit die Seite direkt kaufen darf, braucht sie einen Schlüssel von GitHub. Das machst du nur einmal pro Gerät.</p>
       <div class="step-list">
@@ -693,15 +818,13 @@ function renderOb() {
       <div class="info" id="obTokInfo" style="text-align:left;margin-top:8px">Der Schlüssel bleibt nur auf diesem Gerät.</div>`;
     next = "Verbinden";
   } else if (st === "sum") {
-    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
     body = `<h2>${ob.mode === "edit" ? "Alles richtig?" : "Bereit?"}</h2>
       <div class="list" style="margin-top:16px">
         ${ob.mode === "new" ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Startkapital</div><b class="num">${eur(ob.start)}</b></div>` : ""}
-        <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Sparrate</div><b class="num">${eur(ob.rate)} am ${ob.day}.</b></div>
-        ${ob.alloc.map(a => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">${esc(nameOf(a.s))}</div><b class="num">${a.pct} %</b></div>`).join("")}
-        ${sum < 100 ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Bargeld</div><b class="num">${100 - sum} %</b></div>` : ""}
+        <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Sparrate</div><b class="num">${eur(ob.rate)} / Monat</b></div>
+        <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Eingezahlt am</div><b class="num">${ob.day}. des Monats</b></div>
       </div>
-      <p style="margin-top:14px">${ob.mode === "new" ? "Das Startkapital wird sofort nach deiner Aufteilung gekauft. " : ""}Erste Sparrate am ${esc(fmtDate(nextDate(ob.day)))}.</p>`;
+      <p style="margin-top:14px">${ob.mode === "new" ? "Danach suchst du dir aus, was du kaufen willst. " : ""}${ob.rate > 0 ? `Erste Sparrate am ${esc(fmtDate(nextDate(ob.day)))}.` : ""}</p>`;
     next = ob.mode === "new" ? "Depot starten" : "Speichern";
   }
   $("ob").innerHTML = `<div class="ob-top">
@@ -722,33 +845,13 @@ function bindOb(st) {
     setTimeout(() => inp.focus({preventScroll: true}), 400);
   }
   $("ob").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { ob.day = +b.dataset.d; ob.rate = parseEuro(inp.value) || 0; renderOb(); });
-  $("ob").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { ob.alloc = PRESETS[+b.dataset.p][2].map(([s, pct]) => ({s, pct})); renderOb(); });
-  $("ob").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const a = ob.alloc[+b.dataset.m]; a.pct -= 5; if (a.pct <= 0) ob.alloc.splice(+b.dataset.m, 1); renderOb(); });
-  $("ob").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { const a = ob.alloc[+b.dataset.pl]; a.pct = Math.min(100, a.pct + 5); renderOb(); });
-  const add = $("obAdd"); if (add) add.onclick = pickAsset;
   $("obNext").onclick = () => nextOb(st);
-}
-
-function pickAsset() {
-  openSheet(`<h2 style="font-size:24px;margin-bottom:10px">Wert hinzufügen</h2>
-    <div class="search" style="position:static"><input id="pq" type="search" placeholder="Suchen" autocomplete="off"></div>
-    <div class="list" id="plist"></div>`);
-  $("sheet").style.zIndex = 61; $("shade").style.zIndex = 60.5;
-  const fill = () => { const q = $("pq").value.trim().toLowerCase();
-    $("plist").innerHTML = catalog.filter(c => !ob.alloc.some(a => a.s === c.s) && (!q || (c.n + " " + c.k + " " + c.s).toLowerCase().includes(q)))
-      .map(c => `<button class="row" data-pick="${esc(c.s)}">${logo(c.s, c.n)}<div><div class="nm">${esc(c.n)}</div><div class="sb">${esc(c.c)}</div></div><div></div></button>`).join(""); };
-  $("pq").oninput = fill; fill();
-  $("plist").onclick = e => { const b = e.target.closest("[data-pick]"); if (!b) return;
-    const sum = ob.alloc.reduce((a, x) => a + x.pct, 0);
-    ob.alloc.push({s: b.dataset.pick, pct: Math.max(5, Math.min(10, 100 - sum))});
-    closeSheet(); setTimeout(() => { $("sheet").style.zIndex = ""; $("shade").style.zIndex = ""; }, 500); renderOb(); };
 }
 
 async function nextOb(st) {
   const btn = $("obNext");
   if (st === "start") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.start = v; }
   if (st === "rate") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.rate = v; }
-  if (st === "alloc" && ob.alloc.reduce((a, x) => a + x.pct, 0) > 100) return toast("Zusammen höchstens 100 %");
   if (st === "token") {
     const t = $("obTok").value.trim();
     if (!t) return toast("Bitte den Schlüssel einfügen");
@@ -768,7 +871,7 @@ async function nextOb(st) {
     btn.disabled = true; btn.textContent = "Speichere …";
     try { ob.mode === "new" ? await startDepot() : await savePlan(); }
     catch (e) { btn.disabled = false; btn.textContent = "Nochmal versuchen"; return toast(e.message); }
-    closeOb(); renderAll(); show("depot");
+    closeOb(); renderAll(); show(ob.mode === "new" ? "trade" : "plan");
     toast(ob.mode === "new" ? "Depot gestartet" : "Sparplan gespeichert");
     return;
   }
@@ -776,23 +879,19 @@ async function nextOb(st) {
 }
 
 async function startDepot() {
-  const plan = {rate: ob.rate, day: ob.day, alloc: ob.alloc, next: ob.rate > 0 ? nextDate(ob.day) : null};
+  const plan = {rate: ob.rate, day: ob.day, alloc: [], next: nextDate(ob.day)};
   await mutate(d => {
     for (const k of Object.keys(d)) delete d[k];
     Object.assign(d, {setup: true, start: ob.start, deposits: ob.start, fee: 1, cash: ob.start, created: today(), positions: {}, trades: [], plan});
     d.trades.push({date: stamp(), side: "in", symbol: "", name: "Startkapital eingezahlt", eur: ob.start, shares: 0, price: 0, fee: 0, by: "start"});
-    for (const a of ob.alloc) {
-      const q = prices.quotes[a.s], amt = Math.round(ob.start * a.pct) / 100;
-      if (q && amt > 0) doBuy(d, a.s, q, amt, 0, "start");
-    }
   }, `Depot gestartet mit ${ob.start} EUR`);
   try { const h = await readFile("history.json"); hist = [{d: today(), v: ob.start, e: ob.start}]; await writeFile("history.json", hist, h.sha, "Verlauf neu"); } catch (e) {}
 }
 async function savePlan() {
   await mutate(d => {
-    const old = d.plan || {};
-    d.plan = {rate: ob.rate, day: ob.day, alloc: ob.alloc, next: ob.rate > 0 ? (old.next && old.day === ob.day ? old.next : nextDate(ob.day)) : null};
-  }, "Sparplan geändert");
+    const old = d.plan || {alloc: []};
+    d.plan = {rate: ob.rate, day: ob.day, alloc: old.alloc || [], next: old.next && old.day === ob.day ? old.next : nextDate(ob.day)};
+  }, "Sparrate geaendert");
 }
 
 load();

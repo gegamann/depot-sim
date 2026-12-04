@@ -41,6 +41,10 @@ jobs:
           # Bis zu 4 Versuche: falls die Seite gleichzeitig etwas gespeichert hat
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
+            # Kursverlaeufe 1x am Abend (und wenn sie fehlen)
+            if [ "$(date -u +%H)" = "21" ] || [ ! -d data/charts ] || [ "$EVENT" = "workflow_dispatch" ]; then
+              python scripts/depot.py charts || true
+            fi
             if [ "$EVENT" = "issues" ] && { [[ "$T" == KAUF* ]] || [[ "$T" == VERKAUF* ]]; }; then
               python scripts/depot.py order "$TITLE" || true
             else

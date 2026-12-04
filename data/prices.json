@@ -130,141 +130,141 @@
    "name": "Apple",
    "type": "Aktie",
    "currency": "USD",
-   "price": 318.700257,
-   "prev": 320.177222
+   "price": 318.167323,
+   "prev": 320.142557
   },
   "MSFT": {
    "name": "Microsoft",
    "type": "Aktie",
    "currency": "USD",
-   "price": 413.664164,
-   "prev": 431.189203
+   "price": 412.525539,
+   "prev": 431.142518
   },
   "NVDA": {
    "name": "Nvidia",
    "type": "Aktie",
    "currency": "USD",
-   "price": 127.701643,
-   "prev": 138.991166
+   "price": 126.974343,
+   "prev": 138.976117
   },
   "AMZN": {
    "name": "Amazon",
    "type": "Aktie",
    "currency": "USD",
-   "price": 234.587394,
-   "prev": 238.879803
+   "price": 234.13279,
+   "prev": 238.85394
   },
   "GOOGL": {
    "name": "Alphabet (Google)",
    "type": "Aktie",
    "currency": "USD",
-   "price": 262.658867,
-   "prev": 269.277478
+   "price": 262.168929,
+   "prev": 269.248323
   },
   "META": {
    "name": "Meta",
    "type": "Aktie",
    "currency": "USD",
-   "price": 577.805183,
-   "prev": 579.254457
+   "price": 577.382641,
+   "prev": 579.191741
   },
   "TSLA": {
    "name": "Tesla",
    "type": "Aktie",
    "currency": "USD",
-   "price": 378.826663,
-   "prev": 392.095943
+   "price": 378.097735,
+   "prev": 392.053491
   },
   "NFLX": {
    "name": "Netflix",
    "type": "Aktie",
    "currency": "USD",
-   "price": 53.913651,
-   "prev": 55.182914
+   "price": 53.851144,
+   "prev": 55.176939
   },
   "AMD": {
    "name": "AMD",
    "type": "Aktie",
    "currency": "USD",
-   "price": 416.678099,
-   "prev": 452.7159
+   "price": 416.411446,
+   "prev": 452.666885
   },
   "PLTR": {
    "name": "Palantir",
    "type": "Aktie",
    "currency": "USD",
-   "price": 164.021012,
-   "prev": 167.791881
+   "price": 163.574062,
+   "prev": 167.773715
   },
   "AVGO": {
    "name": "Broadcom",
    "type": "Aktie",
    "currency": "USD",
-   "price": 291.893426,
-   "prev": 317.620217
+   "price": 290.394257,
+   "prev": 317.585829
   },
   "JPM": {
    "name": "JPMorgan",
    "type": "Aktie",
    "currency": "USD",
-   "price": 293.195001,
-   "prev": 296.232007
+   "price": 292.641759,
+   "prev": 296.199935
   },
   "V": {
    "name": "Visa",
    "type": "Aktie",
    "currency": "USD",
-   "price": 397.625302,
-   "prev": 397.237588
+   "price": 397.448427,
+   "prev": 397.194579
   },
   "KO": {
    "name": "Coca-Cola",
    "type": "Aktie",
    "currency": "USD",
-   "price": 87.957582,
-   "prev": 87.556029
+   "price": 88.081891,
+   "prev": 87.546549
   },
   "MCD": {
    "name": "McDonald's",
    "type": "Aktie",
    "currency": "USD",
-   "price": 263.120417,
-   "prev": 259.391085
+   "price": 263.29499,
+   "prev": 259.363001
   },
   "DIS": {
    "name": "Disney",
    "type": "Aktie",
    "currency": "USD",
-   "price": 120.030685,
-   "prev": 119.956835
+   "price": 120.01307,
+   "prev": 119.943848
   },
   "NKE": {
    "name": "Nike",
    "type": "Aktie",
    "currency": "USD",
-   "price": 32.26696,
-   "prev": 33.296215
+   "price": 32.231158,
+   "prev": 33.29261
   },
   "BRK-B": {
    "name": "Berkshire Hathaway",
    "type": "Aktie",
    "currency": "USD",
-   "price": 535.176434,
-   "prev": 530.284016
+   "price": 535.308229,
+   "prev": 530.226602
   },
   "LLY": {
    "name": "Eli Lilly",
    "type": "Aktie",
    "currency": "USD",
-   "price": 1310.201888,
-   "prev": 1283.985827
+   "price": 1312.256777,
+   "prev": 1283.84681
   },
   "NVO": {
    "name": "Novo Nordisk",
    "type": "Aktie",
    "currency": "USD",
-   "price": 38.036335,
-   "prev": 38.382497
+   "price": 38.05529,
+   "prev": 38.378342
   },
   "ASML.AS": {
    "name": "ASML",
@@ -396,42 +396,42 @@
    "name": "Bitcoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 44521.46875,
+   "price": 44367.148438,
    "prev": 48795.378906
   },
   "ETH-EUR": {
    "name": "Ethereum",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 1416.829956,
+   "price": 1406.849976,
    "prev": 1489.87561
   },
   "SOL-EUR": {
    "name": "Solana",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 56.599998,
+   "price": 56.400002,
    "prev": 63.624031
   },
   "XRP-EUR": {
    "name": "XRP",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.7108,
+   "price": 0.7095,
    "prev": 0.786777
   },
   "ADA-EUR": {
    "name": "Cardano",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.12358,
+   "price": 0.12303,
    "prev": 0.13044
   },
   "DOGE-EUR": {
    "name": "Dogecoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.04934,
+   "price": 0.04905,
    "prev": 0.052209
   },
   "4GLD.DE": {
@@ -445,38 +445,38 @@
    "name": "Silber (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 42.827222,
-   "prev": 42.394287
+   "price": 42.739515,
+   "prev": 42.389697
   },
   "PL=F": {
    "name": "Platin (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 1250.708141,
-   "prev": 1250.615854
+   "price": 1249.09595,
+   "prev": 1250.48045
   },
   "PA=F": {
    "name": "Palladium (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 896.330049,
-   "prev": 870.113988
+   "price": 894.387003,
+   "prev": 870.019781
   },
   "CL=F": {
    "name": "Öl WTI (Barrel)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 76.65422,
-   "prev": 77.872712
+   "price": 76.590543,
+   "prev": 77.864281
   },
   "HG=F": {
    "name": "Kupfer (Pfund)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 5.222438,
-   "prev": 5.185976
+   "price": 5.215411,
+   "prev": 5.185414
   }
  },
- "updated": "2026-12-04 21:21",
+ "updated": "2026-12-04 21:33",
  "errors": []
 }

@@ -101,7 +101,7 @@ def run_plan(depot, quotes):
     """Sparplan ausfuehren, wenn faellig (auch mehrere Monate nachholen)."""
     plan = depot.get("plan") or {}
     msgs = []
-    if not depot.get("setup") or not plan.get("next") or plan.get("rate", 0) <= 0:
+    if not depot.get("setup") or not plan.get("next"):
         return msgs
     today = now().date()
     nxt = date.fromisoformat(plan["next"])
@@ -112,7 +112,7 @@ def run_plan(depot, quotes):
         depot["trades"].append({"date": now().strftime("%Y-%m-%d %H:%M"), "side": "in", "symbol": "", "name": "Sparrate eingezahlt",
                                 "eur": rate, "shares": 0, "price": 0, "fee": 0, "by": "sparplan"})
         for a in plan.get("alloc", []):
-            amt = round(rate * float(a["pct"]) / 100, 2)
+            amt = round(float(a["eur"]) if a.get("eur") else rate * float(a.get("pct", 0)) / 100, 2)
             q = quotes.get(a["s"])
             if amt > 0 and q and amt <= depot["cash"] + 1e-9:
                 buy(depot, a["s"], q, amt, 0.0, "sparplan")
@@ -309,6 +309,50 @@ def update(depot, prices, history):
     return history, msg
 
 
+def chart_name(sym):
+    return re.sub(r"[^A-Za-z0-9.-]", "_", sym) + ".json"
+
+
+def charts(depot):
+    """Kursverlauf (5 Jahre, taeglich, in Euro) fuer Katalog + eigene Positionen."""
+    import pandas as pd
+    cat = load(DATA / "catalog.json", [])
+    cur = {c["s"]: c.get("cur") or "EUR" for c in cat}
+    syms = list(dict.fromkeys([c["s"] for c in cat] + list(depot["positions"])))
+    for s in syms:
+        if s not in cur:
+            try:
+                cur[s] = (yf.Ticker(s).history_metadata or {}).get("currency") or "EUR"
+            except Exception:
+                cur[s] = "EUR"
+    df = yf.download(syms, period="5y", interval="1d", group_by="ticker", progress=False, auto_adjust=False, threads=True)
+    fx = {}
+    for c in set(cur.values()) - {"EUR"}:
+        base = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}.get(c, c)
+        f = yf.download(f"EUR{base}=X", period="5y", interval="1d", progress=False, auto_adjust=False)["Close"]
+        if isinstance(f, pd.DataFrame):
+            f = f.iloc[:, 0]
+        fx[c] = (f, 100.0 if c in ("GBp", "GBX", "ZAc", "ILA") else 1.0)
+    out = DATA / "charts"
+    out.mkdir(exist_ok=True)
+    n = 0
+    for s in syms:
+        try:
+            c = df[s]["Close"].dropna()
+            if c.empty:
+                continue
+            if cur[s] in fx:
+                f, div = fx[cur[s]]
+                f = f.reindex(c.index.tz_localize(None) if c.index.tz is not None else c.index, method="ffill").bfill()
+                c = pd.Series(c.values / f.values / div, index=c.index)
+            rows = [f'["{i.strftime("%Y-%m-%d")}",{float(v):.6g}]' for i, v in c.items() if v == v]
+            (out / chart_name(s)).write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
+            n += 1
+        except Exception as e:
+            print("Chart-Fehler", s, e)
+    return f"{n} Kursverlaeufe gespeichert"
+
+
 def main():
     args = sys.argv[1:]
     by = "seite"
@@ -331,6 +375,11 @@ def main():
             msg = f"Depot neu gestartet mit {depot['start']:.2f} EUR."
         elif cmd == "order":
             msg = order(depot, prices, args[1], by)
+        elif cmd == "charts":
+            msg = charts(depot)
+            RESULT.write_text(msg + "\n", encoding="utf-8")
+            print(msg)
+            return 0
         elif cmd != "update":
             raise RuntimeError(f"Unbekannter Befehl: {cmd}")
         history, umsg = update(depot, prices, history)
