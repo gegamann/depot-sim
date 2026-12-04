@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Depot</title>
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;
+  --blue:#0071e3;--up:#1a8f3c;--down:#d70015;--soft:#e8e8ed;
+  --r:22px;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--sub:#a1a1a6;--line:#38383a;
+  --blue:#2997ff;--up:#30d158;--down:#ff453a;--soft:#2c2c2e}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:19px/1.5 Inter,-apple-system,system-ui,Segoe UI,Roboto,sans-serif;
+  letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:900px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+h1,h2{margin:0;letter-spacing:-.03em;line-height:1.1}
+h2{font-size:30px;font-weight:700;margin:56px 0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:700}
+.tag{font-size:15px;color:var(--sub);background:var(--soft);padding:6px 12px;border-radius:99px}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(20px,4vw,32px);
+  box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.hero{margin-top:20px}
+.label{color:var(--sub);font-size:17px;font-weight:500}
+.big{font-size:clamp(46px,11vw,84px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:8px 0 12px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.gain{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.today{color:var(--sub);font-size:17px;margin-top:4px}
+.fig{position:relative;height:230px;margin-top:22px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.empty{display:grid;place-items:center;height:100%;color:var(--sub);font-size:17px;text-align:center;
+  border:2px dashed var(--line);border-radius:16px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.stat{background:var(--card);border-radius:18px;padding:16px 18px}
+.stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:15px;color:var(--sub)}
+@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}}
+
+/* Handeln */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;position:relative;margin-bottom:22px}
+.seg button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);
+  min-height:48px;border-radius:11px;cursor:pointer}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--card);border-radius:11px;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .45s var(--spring)}
+.seg[data-side=sell] i{transform:translateX(100%)}
+label.f{display:block;font-weight:600;margin:18px 0 8px}
+input{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);outline:none;transition:border-color .2s}
+input:focus{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:0;font:inherit;font-size:16px;font-weight:500;padding:10px 16px;min-height:44px;border-radius:99px;
+  background:var(--soft);color:var(--ink);cursor:pointer;transition:transform .35s var(--spring),background .2s}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.sum{margin:22px 0 16px;font-size:18px;color:var(--sub);min-height:1.5em}
+.sum b{color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:16px;
+  background:var(--blue);color:#fff;font:inherit;font-size:20px;font-weight:700;text-decoration:none;cursor:pointer;
+  transition:transform .4s var(--spring),opacity .2s}
+.btn[aria-disabled=true]{opacity:.35;pointer-events:none}
+.btn.ghost{background:var(--soft);color:var(--ink);font-size:18px;min-height:52px}
+.chip:active,.btn:active,.seg button:active{transform:scale(.96)}
+.hint{font-size:16px;color:var(--sub);margin-top:14px}
+.pending{margin-top:16px;display:grid;gap:8px}
+.pend{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:17px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex:none;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* Positionen */
+.list{display:grid;gap:12px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline}
+.pos .n{font-weight:700;font-size:20px;line-height:1.25}
+.pos .s{color:var(--sub);font-size:15px}
+.pos .v{font-weight:700;font-size:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos .g{text-align:right;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar b{display:block;height:100%;background:var(--blue);border-radius:9px;transform-origin:left;transform:scaleX(0);
+  transition:transform 1.1s var(--ease)}
+.trade{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.trade:last-child{border-bottom:0}
+.trade .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px}
+.ic.buy{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.ic.sell{background:color-mix(in srgb,var(--down) 15%,transparent);color:var(--down)}
+.trade .t{font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trade .d{color:var(--sub);font-size:15px}
+.trade .e{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{margin-top:56px;display:grid;gap:10px;color:var(--sub);font-size:16px;text-align:center}
+.none{color:var(--sub);text-align:center;padding:20px}
+
+/* Apple-artiges Einblenden */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .rv{opacity:1;transform:none}.bar b{transform:scaleX(var(--w,0))}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Mein Depot</h1>
+    <span class="tag">Spielgeld, kein echtes Geld</span>
+  </div>
+
+  <section class="card hero rv">
+    <div class="label">Depotwert</div>
+    <div class="big" id="total">…</div>
+    <div class="gain" id="gain">Lade Daten…</div>
+    <div class="today" id="today"></div>
+    <div class="fig" id="fig"></div>
+  </section>
+
+  <div class="stats rv">
+    <div class="stat"><span>Startgeld</span><b id="sStart">–</b></div>
+    <div class="stat"><span>Bargeld frei</span><b id="sCash">–</b></div>
+    <div class="stat"><span>In Wertpapieren</span><b id="sInv">–</b></div>
+  </div>
+
+  <h2 class="rv">Kaufen oder verkaufen</h2>
+  <section class="card rv">
+    <div class="seg" id="seg" data-side="buy" role="tablist">
+      <i></i>
+      <button type="button" data-side="buy" role="tab">Kaufen</button>
+      <button type="button" data-side="sell" role="tab">Verkaufen</button>
+    </div>
+
+    <label class="f" for="what">Was?</label>
+    <input id="what" autocomplete="off" placeholder="Name, Kürzel oder ISIN">
+    <div class="chips" id="picks"></div>
+
+    <label class="f" for="amt">Wie viel Euro?</label>
+    <input id="amt" inputmode="decimal" autocomplete="off" placeholder="z. B. 500">
+    <div class="chips" id="amts"></div>
+
+    <div class="sum" id="sum"></div>
+    <a class="btn" id="go" target="_blank" rel="noopener" aria-disabled="true">Auftrag senden</a>
+    <div class="hint">GitHub öffnet sich. Dort unten auf <b>Create</b> drücken. Nach ca. <b>1 Minute</b> ist der Auftrag ausgeführt. Dann hier neu laden.</div>
+    <div class="pending" id="pending"></div>
+  </section>
+
+  <h2 class="rv">Deine Positionen</h2>
+  <div class="list" id="positions"></div>
+
+  <h2 class="rv">Letzte Aufträge</h2>
+  <section class="card rv" id="trades"></section>
+
+  <div class="foot">
+    <div id="upd"></div>
+    <a class="btn ghost" id="refresh" target="_blank" rel="noopener">Kurse jetzt holen</a>
+    <button class="btn ghost" type="button" onclick="location.reload()">Seite neu laden</button>
+    <div>Kurse von Yahoo Finance, leicht verzögert. 1 € Gebühr pro Auftrag. Keine Steuern, keine Dividenden.</div>
+  </div>
+</main>
+
+<script>
+{
+const REPO = "gegamann/depot-sim";
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/data/`;
+const NEW_ISSUE = `https://github.com/${REPO}/issues/new`;
+
+const PICKS = [
+  ["MSCI World", "EUNL.DE"], ["All-World", "VWCE.DE"], ["S&P 500", "SXR8.DE"], ["Nasdaq 100", "EXXT.DE"],
+  ["Apple", "AAPL"], ["Nvidia", "NVDA"], ["Microsoft", "MSFT"], ["Tesla", "TSLA"], ["Amazon", "AMZN"],
+  ["SAP", "SAP.DE"], ["Rheinmetall", "RHM.DE"], ["Gold", "Gold"], ["Silber", "Silber"], ["Bitcoin", "Bitcoin"]
+];
+const AMTS = [50, 100, 250, 500, 1000];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = v => v.toLocaleString("de-DE", {style:"currency", currency:"EUR"});
+const pct = v => (v >= 0 ? "+" : "") + v.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}) + " %";
+const sign = v => (v >= 0 ? "+" : "−") + eur(Math.abs(v));
+const cls = v => v >= 0 ? "up" : "down";
+
+let side = "buy", what = "", label = "", amt = "", depot = null, prices = null;
+
+/* --- Daten laden --- */
+async function getJSON(name) {
+  const r = await fetch(RAW + name + "?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error(name);
+  return r.json();
+}
+
+async function load() {
+  try {
+    [depot, prices] = await Promise.all([getJSON("depot.json"), getJSON("prices.json")]);
+    const hist = await getJSON("history.json").catch(() => []);
+    render(hist);
+  } catch (e) {
+    $("gain").textContent = "Daten konnten nicht geladen werden. Später nochmal versuchen.";
+  }
+  loadPending();
+}
+
+function render(hist) {
+  const q = prices.quotes || {};
+  const rows = Object.entries(depot.positions).map(([sym, p]) => {
+    const k = q[sym] || {price: p.invested / p.shares, prev: p.invested / p.shares};
+    const val = p.shares * k.price;
+    return {sym, name: p.name, val, inv: p.invested, day: p.shares * (k.price - (k.prev ?? k.price))};
+  }).sort((a, b) => b.val - a.val);
+
+  const sec = rows.reduce((s, r) => s + r.val, 0);
+  const total = depot.cash + sec;
+  const g = total - depot.start;
+  const day = rows.reduce((s, r) => s + r.day, 0);
+
+  $("total").textContent = eur(total);
+  $("gain").className = "gain " + cls(g);
+  $("gain").textContent = `${sign(g)} (${pct(g / depot.start * 100)}) seit Start`;
+  $("today").textContent = rows.length ? `Seit letztem Handelstag: ${sign(day)}` : "";
+  $("sStart").textContent = eur(depot.start);
+  $("sCash").textContent = eur(depot.cash);
+  $("sInv").textContent = eur(sec);
+  $("upd").textContent = prices.updated ? `Kurse vom ${fmtDate(prices.updated)} Uhr` : "";
+
+  $("positions").innerHTML = rows.length ? rows.map(r => {
+    const gg = r.val - r.inv, share = total ? r.val / total : 0;
+    return `<div class="card pos rv">
+      <div><div class="n">${esc(r.name)}</div><div class="s">${esc(r.sym)} · gekauft für ${eur(r.inv)}</div></div>
+      <div><div class="v">${eur(r.val)}</div><div class="g ${cls(gg)}">${sign(gg)} · ${pct(r.inv ? gg / r.inv * 100 : 0)}</div></div>
+      <div class="bar"><b style="--w:${share}" data-w="${share}"></b></div>
+    </div>`;
+  }).join("") : `<div class="card none">Noch nichts gekauft. Leg oben los.</div>`;
+
+  const tr = [...depot.trades].reverse().slice(0, 25);
+  $("trades").innerHTML = tr.length ? tr.map(t => `<div class="trade">
+      <div class="ic ${t.side}">${t.side === "buy" ? "+" : "−"}</div>
+      <div><div class="t">${esc(t.name)}</div><div class="d">${t.side === "buy" ? "Kauf" : "Verkauf"} · ${esc(fmtDate(t.date))}${t.by === "claude" ? " · von Claude" : ""}</div></div>
+      <div class="e">${eur(+t.eur)}</div></div>`).join("") : `<div class="none">Noch keine Aufträge.</div>`;
+
+  drawChart(hist);
+  renderPicks();
+  observe();
+}
+
+function fmtDate(s) {
+  const [d, t] = String(s).split(" ");
+  const [y, m, dd] = d.split("-");
+  return `${dd}.${m}.${y}${t ? " " + t : ""}`;
+}
+
+/* --- Chart --- */
+function drawChart(hist) {
+  const fig = $("fig");
+  const pts = [{d: depot.created, v: depot.start}, ...hist.filter(h => h.d >= depot.created)];
+  const uniq = Object.values(Object.fromEntries(pts.map(p => [p.d, p])));
+  if (uniq.length < 2) {
+    fig.innerHTML = `<div class="empty">Der Verlauf erscheint, sobald es Kurse von mehreren Tagen gibt.</div>`;
+    return;
+  }
+  const draw = () => {
+    const W = fig.clientWidth, H = fig.clientHeight, pad = 8;
+    const vs = uniq.map(p => p.v);
+    let lo = Math.min(...vs), hi = Math.max(...vs);
+    if (hi - lo < 1) { lo -= 1; hi += 1; }
+    const x = i => pad + i * (W - 2 * pad) / (uniq.length - 1);
+    const y = v => pad + (hi - v) * (H - 2 * pad - 24) / (hi - lo);
+    const line = uniq.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+    const up = vs[vs.length - 1] >= depot.start;
+    const col = up ? "var(--up)" : "var(--down)";
+    const by = y(depot.start);
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-label="Verlauf des Depotwerts">
+      <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" x2="${W}" y1="${by}" y2="${by}" stroke="var(--line)" stroke-dasharray="4 6" stroke-width="1.5"/>
+      <path d="${line}L${x(uniq.length - 1)},${H - 24}L${x(0)},${H - 24}Z" fill="url(#gr)"/>
+      <path d="${line}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(uniq.length - 1)}" cy="${y(vs[vs.length - 1])}" r="5" fill="${col}"/>
+      <text x="0" y="${H - 2}" fill="var(--sub)" font-size="14">${esc(fmtDate(uniq[0].d))}</text>
+      <text x="${W}" y="${H - 2}" fill="var(--sub)" font-size="14" text-anchor="end">${esc(fmtDate(uniq[uniq.length - 1].d))}</text>
+    </svg>`;
+  };
+  draw();
+  if (!window._ro) { window._ro = new ResizeObserver(draw); window._ro.observe(fig); }
+}
+
+/* --- Kaufen / Verkaufen --- */
+function renderPicks() {
+  const list = side === "buy"
+    ? PICKS
+    : Object.entries(depot ? depot.positions : {}).map(([s, p]) => [p.name.length > 26 ? s : p.name, s]);
+  $("picks").innerHTML = list.length ? list.map(([l, v]) =>
+    `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${what === v}">${esc(l)}</button>`).join("")
+    : `<span class="hint">Du hast noch nichts zum Verkaufen.</span>`;
+  const amts = side === "buy" ? AMTS.map(String) : [...AMTS.map(String), "alles"];
+  $("amts").innerHTML = amts.map(a =>
+    `<button type="button" class="chip" data-a="${a}" aria-pressed="${amt === a}">${a === "alles" ? "Alles" : a + " €"}</button>`).join("");
+  update();
+}
+
+function update() {
+  const n = amt === "alles" ? "alles" : parseFloat(String(amt).replace(",", "."));
+  const ok = what.trim() && (n === "alles" || n > 0);
+  const go = $("go");
+  if (!ok) {
+    $("sum").textContent = "";
+    go.setAttribute("aria-disabled", "true");
+    go.removeAttribute("href");
+    return;
+  }
+  const word = side === "buy" ? "KAUF" : "VERKAUF";
+  const a = n === "alles" ? "alles" : String(n);
+  const title = `${word} | ${a} | ${what.trim()}`;
+  const body = "Auftrag von der Depot-Seite. Einfach auf Create drücken.";
+  go.href = `${NEW_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  go.setAttribute("aria-disabled", "false");
+  const s = $("sum");
+  s.textContent = "";
+  const b = document.createElement("b");
+  b.textContent = label || what.trim();
+  if (side === "buy") {
+    s.append("Du kaufst ", b, ` für ${eur(+n)} + 1 € Gebühr.`);
+    if (depot && +n + 1 > depot.cash) s.append(" Achtung: Nicht genug Bargeld!");
+  } else {
+    s.append("Du verkaufst ", b, n === "alles" ? " komplett." : ` für ${eur(+n)}.`, " 1 € Gebühr.");
+  }
+}
+
+$("seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  side = b.dataset.side; $("seg").dataset.side = side;
+  what = ""; label = ""; $("what").value = ""; amt = ""; $("amt").value = "";
+  $("go").textContent = side === "buy" ? "Kaufauftrag senden" : "Verkaufsauftrag senden";
+  renderPicks();
+});
+$("picks").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  what = b.dataset.v; label = b.textContent; $("what").value = label; renderPicks();
+});
+$("amts").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  amt = b.dataset.a; $("amt").value = amt === "alles" ? "Alles" : amt; renderPicks();
+});
+$("what").addEventListener("input", e => { what = e.target.value; label = ""; renderPicks(); });
+$("amt").addEventListener("input", e => {
+  const v = e.target.value.trim().toLowerCase(); amt = v === "alles" ? "alles" : v; renderPicks();
+});
+$("refresh").href = `${NEW_ISSUE}?title=${encodeURIComponent("UPDATE")}&body=${encodeURIComponent("Kurse aktualisieren. Einfach auf Create drücken.")}`;
+
+/* --- Offene Aufträge (noch nicht ausgeführt) --- */
+async function loadPending() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=10`);
+    if (!r.ok) return;
+    const open = (await r.json()).filter(i => /^(KAUF|VERKAUF|UPDATE)/i.test(i.title));
+    $("pending").innerHTML = open.map(i =>
+      `<div class="pend"><span class="dot"></span><span>Läuft gerade: ${esc(i.title)}</span></div>`).join("");
+    if (open.length) setTimeout(() => location.reload(), 30000);
+  } catch (e) {}
+}
+
+/* --- Einblenden beim Scrollen --- */
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    e.target.classList.add("in");
+    e.target.querySelectorAll(".bar b").forEach(b => b.style.transform = `scaleX(${b.dataset.w})`);
+    io.unobserve(e.target);
+  }
+}, {threshold: .12}) : null;
+function observe() {
+  document.querySelectorAll(".rv:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+}
+
+renderPicks();
+observe();
+load();
+}
+</script>
+</body>
+</html>

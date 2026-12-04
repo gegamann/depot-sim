@@ -1,0 +1,64 @@
+name: Depot
+
+on:
+  schedule:
+    - cron: "17 11 * * 1-5"   # mittags (Europa offen)
+    - cron: "43 21 * * *"     # abends (USA geschlossen), auch am Wochenende fuer Krypto
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: depot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # Auftraege per Issue nur vom Besitzer des Repos annehmen
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q yfinance
+
+      - name: Auftrag oder Update ausfuehren
+        id: run
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set +e
+          T=$(echo "$TITLE" | tr '[:lower:]' '[:upper:]')
+          if [ "$EVENT" = "issues" ] && { [[ "$T" == KAUF* ]] || [[ "$T" == VERKAUF* ]]; }; then
+            python scripts/depot.py order "$TITLE"
+          else
+            python scripts/depot.py update
+          fi
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Speichern
+        run: |
+          git config user.name "depot-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Depot: $(cat data/last_result.txt | head -c 120)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
+      - name: Antwort ins Issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NR: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NR" --body-file data/last_result.txt
+          gh issue close "$NR"
