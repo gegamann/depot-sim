@@ -70,6 +70,9 @@ h2.sec{font-size:22px;font-weight:700;margin:30px 0 10px}
 .pill{display:inline-block;font-size:14px;font-weight:700;padding:2px 8px;border-radius:8px;margin-top:2px}
 .pill.up{background:rgba(47,210,122,.14)}.pill.down{background:rgba(255,90,95,.14)}
 .none{color:var(--sub);text-align:center;padding:26px 16px}
+.day{color:var(--sub);font-size:15px;font-weight:600;margin:18px 4px 8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:17px}
+.kv:last-child{border-bottom:0}.kv span{color:var(--sub)}.kv b{text-align:right}
 
 /* Handeln */
 .search{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px}
@@ -229,7 +232,12 @@ nav button:active svg{transform:scale(.85)}
 
   <!-- AUFTRÄGE -->
   <section class="view" id="v-orders">
-    <div class="list" id="orders"></div>
+    <div class="tiles" id="oSum"></div>
+    <div class="search" style="margin-top:10px">
+      <input id="oq" type="search" placeholder="Aufträge durchsuchen" autocomplete="off">
+      <div class="cats" id="ocats"></div>
+    </div>
+    <div id="orders"></div>
   </section>
 </div>
 
@@ -389,6 +397,16 @@ async function load() {
   }
   renderAll();
   if (!depot.setup) openOnboarding("new");
+  else autoRefresh();
+}
+async function autoRefresh() {
+  if (!token || !prices.updated) return;
+  const [d, t] = prices.updated.split(" "); const age = (Date.now() - new Date(d + "T" + t)) / 6e4;
+  let lastTry = 0; try { lastTry = +localStorage.getItem("depot_refresh") || 0; } catch (e) {}
+  if (age < 90 || Date.now() - lastTry < 60 * 6e4) return;
+  try { localStorage.setItem("depot_refresh", Date.now()); } catch (e) {}
+  toast("Hole neue Kurse …");
+  try { await viaIssue("UPDATE"); await load(); toast("Kurse aktualisiert"); } catch (e) {}
 }
 async function loadUniverse() {
   if (uni.length) return;
@@ -528,15 +546,67 @@ function renderPlan() {
   const g = $("goTrade2"); if (g) g.onclick = () => show("trade");
 }
 
+/* ---------- Aufträge ---------- */
+const OCATS = [["Alle", ""], ["Käufe", "buy"], ["Verkäufe", "sell"], ["Sparplan", "plan"], ["Einzahlungen", "in"]];
+let ocat = "", oShown = 50;
+const tradeKind = t => t.side === "in" ? "Einzahlung" : (t.side === "buy" ? "Kauf" : "Verkauf");
+const tradeBy = t => t.by === "sparplan" ? "Sparplan" : t.by === "start" ? "Start" : t.by === "claude" ? "Claude" : t.by === "seite" ? "Du" : (t.by || "–");
+function dayLabel(d) {
+  const t = today(), y = new Date(Date.now() - 864e5);
+  const ys = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  return d === t ? "Heute" : d === ys ? "Gestern" : fmtDate(d);
+}
 function renderOrders() {
-  const tr = [...depot.trades].reverse().slice(0, 60);
-  $("orders").innerHTML = tr.length ? tr.map(t => {
-    const lab = t.side === "in" ? "Einzahlung" : (t.side === "buy" ? "Kauf" : "Verkauf") + (t.by === "sparplan" || t.by === "start" ? " · Sparplan" : t.by === "claude" ? " · von Claude" : "");
+  const all = depot.trades.map((t, i) => ({...t, i}));
+  const sum = k => all.filter(t => t.side === k).reduce((a, t) => a + (+t.eur || 0), 0);
+  const cnt = k => all.filter(t => t.side === k).length;
+  const fees = all.reduce((a, t) => a + (+t.fee || 0), 0);
+  $("oSum").innerHTML = `
+    <div class="tile"><span>${cnt("buy")} Käufe</span><b class="num">${eur(sum("buy"))}</b></div>
+    <div class="tile"><span>${cnt("sell")} Verkäufe</span><b class="num">${eur(sum("sell"))}</b></div>
+    <div class="tile"><span>Gebühren</span><b class="num">${eur(fees)}</b></div>
+    <div class="tile"><span>Eingezahlt</span><b class="num">${eur(sum("in"))}</b></div>`;
+  $("ocats").innerHTML = OCATS.map(([l, v]) => `<button class="chip${ocat === v ? " on" : ""}" data-o="${v}">${l}</button>`).join("");
+  const q = $("oq").value.trim().toLowerCase();
+  let list = all.filter(t => (!ocat || (ocat === "plan" ? t.by === "sparplan" : t.side === ocat))
+    && (!q || (t.name + " " + t.symbol + " " + tradeKind(t)).toLowerCase().includes(q))).reverse();
+  const more = list.length > oShown; list = list.slice(0, oShown);
+  let html = "", last = "";
+  for (const t of list) {
+    const d = String(t.date).split(" ")[0];
+    if (d !== last) { if (last) html += `</div>`; html += `<div class="day">${esc(dayLabel(d))}</div><div class="list">`; last = d; }
     const sym = t.symbol || "IN";
-    return `<div class="row">${t.side === "in" ? `<span class="logo" style="background:var(--card2)">€</span>` : logo(sym, t.name)}
-      <div><div class="nm">${esc(t.name)}</div><div class="sb">${esc(lab)} · ${esc(fmtDate(t.date))}</div></div>
-      <div class="rt"><b class="num ${t.side === "sell" ? "up" : ""}">${t.side === "buy" ? "−" : "+"}${eur(t.eur)}</b></div></div>`;
-  }).join("") : `<div class="none">Noch keine Aufträge.</div>`;
+    html += `<button class="row" data-t="${t.i}">${t.side === "in" ? `<span class="logo" style="background:var(--card2)">€</span>` : logo(sym, t.name)}
+      <div><div class="nm">${esc(t.name)}</div><div class="sb">${esc(tradeKind(t))}${t.by === "sparplan" ? " · Sparplan" : t.by === "claude" ? " · von Claude" : ""} · ${esc(String(t.date).split(" ")[1] || "")} Uhr</div></div>
+      <div class="rt"><b class="num ${t.side === "buy" ? "" : "up"}">${t.side === "buy" ? "−" : "+"}${eur(t.eur)}</b></div></button>`;
+  }
+  if (last) html += `</div>`;
+  if (more) html += `<div class="btns"><button class="btn sec press" id="oMore">Mehr anzeigen</button></div>`;
+  $("orders").innerHTML = html || `<div class="list"><div class="none">${all.length ? "Nichts gefunden." : "Noch keine Aufträge."}</div></div>`;
+  const m = $("oMore"); if (m) m.onclick = () => { oShown += 50; renderOrders(); };
+}
+function openTrade(i) {
+  const t = depot.trades[i]; if (!t) return;
+  const q = t.symbol ? quoteOf(t.symbol) : null;
+  let now = "";
+  if (t.side === "buy" && q && t.shares) {
+    const v = t.shares * q.price, g = v - t.eur;
+    now = `<div class="tiles"><div class="tile"><span>Heute wert</span><b class="num">${eur(v)}</b></div>
+      <div class="tile"><span>Seit Kauf</span><b class="num ${cls(g)}">${sign(g)}</b><span class="num ${cls(g)}">${pct(t.eur ? g / t.eur * 100 : 0)}</span></div></div>`;
+  }
+  openSheet(`<div class="sh-head">${t.side === "in" ? `<span class="logo" style="background:var(--card2)">€</span>` : logo(t.symbol, t.name)}
+      <div><div class="nm" style="font-size:19px;white-space:normal">${esc(t.name)}</div><div class="sb">${esc(tradeKind(t))}${t.symbol ? " · " + esc(t.symbol) : ""}</div></div></div>
+    <div class="price num">${t.side === "buy" ? "−" : "+"}${eur(t.eur)}</div>
+    <div style="margin-top:12px">
+      <div class="kv"><span>Datum</span><b>${esc(fmtDate(t.date))} Uhr</b></div>
+      ${t.shares ? `<div class="kv"><span>Stück</span><b class="num">${(+t.shares).toLocaleString("de-DE", {maximumFractionDigits: 6})}</b></div>
+      <div class="kv"><span>Kurs</span><b class="num">${eur(t.price)}</b></div>` : ""}
+      <div class="kv"><span>Gebühr</span><b class="num">${eur(t.fee || 0)}</b></div>
+      <div class="kv"><span>Ausgelöst von</span><b>${esc(tradeBy(t))}</b></div>
+    </div>
+    ${now}
+    ${t.symbol ? `<div class="btns"><button class="btn sec press" id="tGo">Zum Wert</button></div>` : ""}`);
+  const g = $("tGo"); if (g) g.onclick = () => openAsset(t.symbol);
 }
 
 /* ---------- Navigation ---------- */
@@ -550,11 +620,14 @@ function show(v) {
 $("nav").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
 $("ranges").onclick = e => { const b = e.target.closest("button"); if (!b) return; range = +b.dataset.r;
   $("ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawChart(); };
+$("ocats").onclick = e => { const b = e.target.closest(".chip"); if (b) { ocat = b.dataset.o; oShown = 50; renderOrders(); } };
+$("oq").oninput = () => { oShown = 50; renderOrders(); };
 $("cats").onclick = e => { const b = e.target.closest(".chip"); if (b) { cat = b.dataset.c; shown = 60; renderMarket(); } };
 let qT; $("q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => { shown = 60; renderMarket(); }, 120); };
 document.addEventListener("click", e => {
   const r = e.target.closest(".row[data-s]"); if (r) return openAsset(r.dataset.s);
   const f = e.target.closest(".row[data-free]"); if (f) return openOrder(null, "buy", f.dataset.free);
+  const tr = e.target.closest(".row[data-t]"); if (tr) return openTrade(+tr.dataset.t);
   const pl = e.target.closest(".row[data-plan]"); if (pl) return openAsset(pl.dataset.plan);
 });
 

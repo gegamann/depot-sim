@@ -61,7 +61,7 @@ jobs:
           done
 
       - name: Alle Aktien-Kurse (eigener Zweig "kurse", wird ueberschrieben)
-        if: github.event_name != 'issues'
+        if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'UPDATE')
         env:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
