@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 7994,
+ "cash": 7493,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -16,6 +16,12 @@
    "name": "Alphabet (Google)",
    "shares": 3.78890244,
    "invested": 1000,
+   "fees": 1
+  },
+  "SIE.DE": {
+   "name": "Siemens",
+   "shares": 1.86706506,
+   "invested": 500,
    "fees": 1
   }
  },
@@ -94,6 +100,17 @@
    "eur": 1000,
    "shares": 3.78890244,
    "price": 263.9287,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:14",
+   "side": "buy",
+   "symbol": "SIE.DE",
+   "name": "Siemens",
+   "eur": 500,
+   "shares": 1.86706506,
+   "price": 267.8,
    "fee": 1,
    "by": "seite"
   }
