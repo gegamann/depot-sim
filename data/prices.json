@@ -396,42 +396,42 @@
    "name": "Bitcoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 40034.699219,
+   "price": 40518.789062,
    "prev": 41880.125
   },
   "ETH-EUR": {
    "name": "Ethereum",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 1221.119995,
+   "price": 1265.069946,
    "prev": 1304.048462
   },
   "SOL-EUR": {
    "name": "Solana",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 52.18,
+   "price": 54.959999,
    "prev": 53.166992
   },
   "XRP-EUR": {
    "name": "XRP",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.6759,
+   "price": 0.6885,
    "prev": 0.677902
   },
   "ADA-EUR": {
    "name": "Cardano",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.11242,
+   "price": 0.11372,
    "prev": 0.111677
   },
   "DOGE-EUR": {
    "name": "Dogecoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.04078,
+   "price": 0.04177,
    "prev": 0.043258
   },
   "4GLD.DE": {
@@ -477,6 +477,6 @@
    "prev": 5.195526
   }
  },
- "updated": "2026-12-05 21:52",
+ "updated": "2026-12-06 03:44",
  "errors": []
 }
