@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 1582,
+ "cash": 1081,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -46,6 +46,12 @@
    "name": "Kupfer (Pfund)",
    "shares": 9.69267625,
    "invested": 50,
+   "fees": 1
+  },
+  "NESR.DE": {
+   "name": "Nestlé S.A.",
+   "shares": 5.21104742,
+   "invested": 500,
    "fees": 1
   }
  },
@@ -201,6 +207,17 @@
    "eur": 50,
    "shares": 9.69267625,
    "price": 5.1585,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:19",
+   "side": "buy",
+   "symbol": "NESR.DE",
+   "name": "Nestlé S.A.",
+   "eur": 500,
+   "shares": 5.21104742,
+   "price": 95.95,
    "fee": 1,
    "by": "seite"
   }
