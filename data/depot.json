@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 980,
+ "cash": 479,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -58,6 +58,12 @@
    "name": "Taiwan Semiconductor Manufacturing Company Limited",
    "shares": 0.30169735,
    "invested": 100,
+   "fees": 1
+  },
+  "1ANT.DE": {
+   "name": "Anthropic PBC",
+   "shares": 4.53555878,
+   "invested": 500,
    "fees": 1
   }
  },
@@ -235,6 +241,17 @@
    "eur": 100,
    "shares": 0.30169735,
    "price": 331.458,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:24",
+   "side": "buy",
+   "symbol": "1ANT.DE",
+   "name": "Anthropic PBC",
+   "eur": 500,
+   "shares": 4.53555878,
+   "price": 110.24,
    "fee": 1,
    "by": "seite"
   }
