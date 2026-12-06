@@ -3,14 +3,14 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 9496,
+ "cash": 8995,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
    "name": "Xiaomi Corporation",
-   "shares": 176.55491917,
-   "invested": 500,
-   "fees": 1
+   "shares": 353.10983834,
+   "invested": 1000,
+   "fees": 2
   }
  },
  "trades": [
@@ -55,6 +55,17 @@
    "eur": 9998,
    "shares": 77.09747486,
    "price": 129.68,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:12",
+   "side": "buy",
+   "symbol": "1810.HK",
+   "name": "Xiaomi Corporation",
+   "eur": 500,
+   "shares": 176.55491917,
+   "price": 2.832,
    "fee": 1,
    "by": "seite"
   },
