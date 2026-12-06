@@ -28,13 +28,6 @@
    "price": 242.449997,
    "prev": 248.75
   },
-  "IS3N.DE": {
-   "name": "iShares Core MSCI EM IMI",
-   "type": "ETF",
-   "currency": "EUR",
-   "price": 44.882999,
-   "prev": 45.925999
-  },
   "EXS1.DE": {
    "name": "iShares Core DAX",
    "type": "ETF",
@@ -396,43 +389,43 @@
    "name": "Bitcoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 40518.789062,
-   "prev": 41880.125
+   "price": 43200.011719,
+   "prev": 39728.808594
   },
   "ETH-EUR": {
    "name": "Ethereum",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 1265.069946,
-   "prev": 1304.048462
+   "price": 1339.920044,
+   "prev": 1226.345093
   },
   "SOL-EUR": {
    "name": "Solana",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 54.959999,
-   "prev": 53.166992
+   "price": 57.490002,
+   "prev": 52.219696
   },
   "XRP-EUR": {
    "name": "XRP",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.6885,
-   "prev": 0.677902
+   "price": 0.7197,
+   "prev": 0.680063
   },
   "ADA-EUR": {
    "name": "Cardano",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.11372,
-   "prev": 0.111677
+   "price": 0.11938,
+   "prev": 0.112697
   },
   "DOGE-EUR": {
    "name": "Dogecoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.04177,
-   "prev": 0.043258
+   "price": 0.04537,
+   "prev": 0.041098
   },
   "4GLD.DE": {
    "name": "Gold (1 Gramm)",
@@ -445,21 +438,21 @@
    "name": "Silber (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 42.247635,
+   "price": 42.65455,
    "prev": 42.472362
   },
   "PL=F": {
    "name": "Platin (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 1249.497208,
+   "price": 1248.110008,
    "prev": 1252.919036
   },
   "PA=F": {
    "name": "Palladium (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 884.386194,
+   "price": 894.281565,
    "prev": 871.716423
   },
   "CL=F": {
@@ -473,10 +466,45 @@
    "name": "Kupfer (Pfund)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 5.158534,
+   "price": 5.230206,
    "prev": 5.195526
+  },
+  "TSM": {
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 331.457558,
+   "prev": 347.771015
+  },
+  "NESR.DE": {
+   "name": "Nestlé S.A.",
+   "type": "EQUITY",
+   "currency": "EUR",
+   "price": 95.949997,
+   "prev": 94.910004
+  },
+  "1ANT.DE": {
+   "name": "Anthropic PBC                 R",
+   "type": "EQUITY",
+   "currency": "EUR",
+   "price": 110.239998,
+   "prev": 112.660004
+  },
+  "BC94.L": {
+   "name": "Samsung Electronics Co., Ltd.",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 3394.015867,
+   "prev": 3541.983861
+  },
+  "1810.HK": {
+   "name": "Xiaomi Corporation",
+   "type": "EQUITY",
+   "currency": "HKD",
+   "price": 2.83198,
+   "prev": 2.881498
   }
  },
- "updated": "2026-12-06 03:44",
+ "updated": "2026-12-06 18:27",
  "errors": []
 }
