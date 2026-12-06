@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 7442,
+ "cash": 6541,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -28,6 +28,12 @@
    "name": "Adidas",
    "shares": 0.29137528,
    "invested": 50,
+   "fees": 1
+  },
+  "BC94.L": {
+   "name": "Samsung Electronics Co., Ltd.",
+   "shares": 0.26517227,
+   "invested": 900,
    "fees": 1
   }
  },
@@ -128,6 +134,17 @@
    "eur": 50,
    "shares": 0.29137528,
    "price": 171.6,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:15",
+   "side": "buy",
+   "symbol": "BC94.L",
+   "name": "Samsung Electronics Co., Ltd.",
+   "eur": 900,
+   "shares": 0.26517227,
+   "price": 3394.02,
    "fee": 1,
    "by": "seite"
   }
