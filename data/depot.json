@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 1134,
+ "cash": 1633,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -40,12 +40,6 @@
    "name": "iShares Core MSCI World",
    "shares": 37.82387619,
    "invested": 4905,
-   "fees": 1
-  },
-  "HG=F": {
-   "name": "Kupfer (Pfund)",
-   "shares": 96.92676253,
-   "invested": 500,
    "fees": 1
   }
  },
@@ -174,6 +168,17 @@
   {
    "date": "2026-12-06 18:16",
    "side": "buy",
+   "symbol": "HG=F",
+   "name": "Kupfer (Pfund)",
+   "eur": 500,
+   "shares": 96.92676253,
+   "price": 5.1585,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:17",
+   "side": "sell",
    "symbol": "HG=F",
    "name": "Kupfer (Pfund)",
    "eur": 500,
