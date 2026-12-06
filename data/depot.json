@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 1081,
+ "cash": 980,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -52,6 +52,12 @@
    "name": "Nestlé S.A.",
    "shares": 5.21104742,
    "invested": 500,
+   "fees": 1
+  },
+  "TSM": {
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "shares": 0.30169735,
+   "invested": 100,
    "fees": 1
   }
  },
@@ -218,6 +224,17 @@
    "eur": 500,
    "shares": 5.21104742,
    "price": 95.95,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:23",
+   "side": "buy",
+   "symbol": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "eur": 100,
+   "shares": 0.30169735,
+   "price": 331.458,
    "fee": 1,
    "by": "seite"
   }
