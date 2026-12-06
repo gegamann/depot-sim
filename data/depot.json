@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 479,
+ "cash": 0,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -32,9 +32,9 @@
   },
   "BC94.L": {
    "name": "Samsung Electronics Co., Ltd.",
-   "shares": 0.26517227,
-   "invested": 900,
-   "fees": 1
+   "shares": 0.40600821,
+   "invested": 1378,
+   "fees": 2
   },
   "EUNL.DE": {
    "name": "iShares Core MSCI World",
@@ -252,6 +252,17 @@
    "eur": 500,
    "shares": 4.53555878,
    "price": 110.24,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-06 18:25",
+   "side": "buy",
+   "symbol": "BC94.L",
+   "name": "Samsung Electronics Co., Ltd.",
+   "eur": 478,
+   "shares": 0.14083594,
+   "price": 3394.02,
    "fee": 1,
    "by": "seite"
   }
