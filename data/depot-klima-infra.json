@@ -1,0 +1,386 @@
+{
+ "setup": true,
+ "start": 10000.0,
+ "deposits": 10000.0,
+ "fee": 1.0,
+ "cash": 80.0,
+ "created": "2026-12-07",
+ "positions": {
+  "XYL": {
+   "name": "Xylem Inc.",
+   "shares": 4.36415543,
+   "invested": 400.0,
+   "fees": 1.0
+  },
+  "VIE.PA": {
+   "name": "Veolia Environnement SA",
+   "shares": 11.00715465,
+   "invested": 400.0,
+   "fees": 1.0
+  },
+  "AWK": {
+   "name": "American Water Works Company, Inc.",
+   "shares": 2.06013937,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "ERII": {
+   "name": "Energy Recovery, Inc.",
+   "shares": 30.54908933,
+   "invested": 200.0,
+   "fees": 1.0
+  },
+  "PNR": {
+   "name": "Pentair plc",
+   "shares": 3.09467877,
+   "invested": 200.0,
+   "fees": 1.0
+  },
+  "PRY.MI": {
+   "name": "Prysmian S.p.A.",
+   "shares": 4.30210333,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "NEX.PA": {
+   "name": "Nexans S.A.",
+   "shares": 2.86885246,
+   "invested": 350.0,
+   "fees": 1.0
+  },
+  "NKT.CO": {
+   "name": "NKT A/S",
+   "shares": 3.37926358,
+   "invested": 350.0,
+   "fees": 1.0
+  },
+  "GLW": {
+   "name": "Corning Incorporated",
+   "shares": 4.56618762,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "MSFT": {
+   "name": "Microsoft",
+   "shares": 0.7209133,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "SAP.DE": {
+   "name": "SAP",
+   "shares": 1.58545607,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "SIE.DE": {
+   "name": "Siemens",
+   "shares": 1.13186196,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "ENPH": {
+   "name": "Enphase Energy, Inc.",
+   "shares": 15.57145205,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "S92.DE": {
+   "name": "SMA Solar Technology AG",
+   "shares": 5.87659169,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "VWS.CO": {
+   "name": "Vestas Wind Systems A/S",
+   "shares": 14.76877416,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "FSLR": {
+   "name": "First Solar, Inc.",
+   "shares": 2.24393363,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "1810.HK": {
+   "name": "Xiaomi Corporation",
+   "shares": 177.35697667,
+   "invested": 500.0,
+   "fees": 1.0
+  },
+  "EUNL.DE": {
+   "name": "iShares Core MSCI World",
+   "shares": 21.91780822,
+   "invested": 2800.0,
+   "fees": 1.0
+  },
+  "EUNH.DE": {
+   "name": "iShares Core € Govt Bond UCITS ETF EUR (Dist)",
+   "shares": 7.46268678,
+   "invested": 800.0,
+   "fees": 1.0
+  },
+  "4GLD.DE": {
+   "name": "Gold (1 Gramm)",
+   "shares": 5.39519832,
+   "invested": 600.0,
+   "fees": 1.0
+  }
+ },
+ "trades": [
+  {
+   "date": "2026-12-07 19:25",
+   "side": "in",
+   "symbol": "",
+   "name": "Startkapital eingezahlt",
+   "eur": 10000,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "start"
+  },
+  {
+   "date": "2026-12-07 19:25",
+   "side": "buy",
+   "symbol": "XYL",
+   "name": "Xylem Inc.",
+   "eur": 400.0,
+   "shares": 4.36415543,
+   "price": 91.6558,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:25",
+   "side": "buy",
+   "symbol": "VIE.PA",
+   "name": "Veolia Environnement SA",
+   "eur": 400.0,
+   "shares": 11.00715465,
+   "price": 36.34,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:25",
+   "side": "buy",
+   "symbol": "AWK",
+   "name": "American Water Works Company, Inc.",
+   "eur": 300.0,
+   "shares": 2.06013937,
+   "price": 145.6212,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:25",
+   "side": "buy",
+   "symbol": "ERII",
+   "name": "Energy Recovery, Inc.",
+   "eur": 200.0,
+   "shares": 30.54908933,
+   "price": 6.5468,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:25",
+   "side": "buy",
+   "symbol": "PNR",
+   "name": "Pentair plc",
+   "eur": 200.0,
+   "shares": 3.09467877,
+   "price": 64.6271,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "PRY.MI",
+   "name": "Prysmian S.p.A.",
+   "eur": 450.0,
+   "shares": 4.30210333,
+   "price": 104.6,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "NEX.PA",
+   "name": "Nexans S.A.",
+   "eur": 350.0,
+   "shares": 2.86885246,
+   "price": 122.0,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "NKT.CO",
+   "name": "NKT A/S",
+   "eur": 350.0,
+   "shares": 3.37926358,
+   "price": 103.5729,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "GLW",
+   "name": "Corning Incorporated",
+   "eur": 450.0,
+   "shares": 4.56618762,
+   "price": 98.5505,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "MSFT",
+   "name": "Microsoft",
+   "eur": 300.0,
+   "shares": 0.7209133,
+   "price": 416.1388,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "SAP.DE",
+   "name": "SAP",
+   "eur": 300.0,
+   "shares": 1.58545607,
+   "price": 189.22,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "SIE.DE",
+   "name": "Siemens",
+   "eur": 300.0,
+   "shares": 1.13186196,
+   "price": 265.05,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:26",
+   "side": "buy",
+   "symbol": "ENPH",
+   "name": "Enphase Energy, Inc.",
+   "eur": 300.0,
+   "shares": 15.57145205,
+   "price": 19.266,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "S92.DE",
+   "name": "SMA Solar Technology AG",
+   "eur": 300.0,
+   "shares": 5.87659169,
+   "price": 51.05,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "VWS.CO",
+   "name": "Vestas Wind Systems A/S",
+   "eur": 300.0,
+   "shares": 14.76877416,
+   "price": 20.3131,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "FSLR",
+   "name": "First Solar, Inc.",
+   "eur": 300.0,
+   "shares": 2.24393363,
+   "price": 133.6938,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "1810.HK",
+   "name": "Xiaomi Corporation",
+   "eur": 500.0,
+   "shares": 177.35697667,
+   "price": 2.8192,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "EUNL.DE",
+   "name": "iShares Core MSCI World",
+   "eur": 2800.0,
+   "shares": 21.91780822,
+   "price": 127.75,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:27",
+   "side": "buy",
+   "symbol": "EUNH.DE",
+   "name": "iShares Core € Govt Bond UCITS ETF EUR (Dist)",
+   "eur": 800.0,
+   "shares": 7.46268678,
+   "price": 107.2,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 19:28",
+   "side": "buy",
+   "symbol": "4GLD.DE",
+   "name": "Gold (1 Gramm)",
+   "eur": 600.0,
+   "shares": 5.39519832,
+   "price": 111.21,
+   "fee": 1.0,
+   "by": "claude"
+  }
+ ],
+ "plan": {
+  "rate": 50,
+  "day": 1,
+  "next": "2027-01-01",
+  "alloc": [
+   {
+    "s": "EUNL.DE",
+    "eur": 25
+   },
+   {
+    "s": "PRY.MI",
+    "eur": 10
+   },
+   {
+    "s": "XYL",
+    "eur": 10
+   },
+   {
+    "s": "S92.DE",
+    "eur": 5
+   }
+  ]
+ }
+}
