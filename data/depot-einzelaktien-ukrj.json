@@ -3,9 +3,16 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 10000,
+ "cash": 4999,
  "created": "2026-12-07",
- "positions": {},
+ "positions": {
+  "GOOGL": {
+   "name": "Alphabet (Google)",
+   "shares": 18.76401747,
+   "invested": 5000,
+   "fees": 1
+  }
+ },
  "trades": [
   {
    "date": "2026-12-07 17:05",
@@ -17,6 +24,17 @@
    "price": 0,
    "fee": 0,
    "by": "start"
+  },
+  {
+   "date": "2026-12-07 17:07",
+   "side": "buy",
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "eur": 5000,
+   "shares": 18.76401747,
+   "price": 266.4675,
+   "fee": 1,
+   "by": "seite"
   }
  ],
  "plan": {
