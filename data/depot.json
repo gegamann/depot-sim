@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 0,
+ "cash": 48.71,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -40,12 +40,6 @@
    "name": "iShares Core MSCI World",
    "shares": 37.82387619,
    "invested": 4905,
-   "fees": 1
-  },
-  "HG=F": {
-   "name": "Kupfer (Pfund)",
-   "shares": 9.69267625,
-   "invested": 50,
    "fees": 1
   },
   "NESR.DE": {
@@ -285,6 +279,17 @@
    "eur": 298,
    "shares": 1.12909293,
    "price": 263.9287,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 14:23",
+   "side": "sell",
+   "symbol": "HG=F",
+   "name": "Kupfer (Pfund)",
+   "eur": 49.71,
+   "shares": 9.69267625,
+   "price": 5.1283,
    "fee": 1,
    "by": "seite"
   }
