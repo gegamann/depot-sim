@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 97.46,
+ "cash": 346.46,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -14,8 +14,8 @@
   },
   "GOOGL": {
    "name": "Alphabet (Google)",
-   "shares": 4.91799537,
-   "invested": 1298,
+   "shares": 3.96603464,
+   "invested": 1046.75,
    "fees": 2
   },
   "SIE.DE": {
@@ -301,6 +301,17 @@
    "eur": 49.75,
    "shares": 0.15084495,
    "price": 329.8089,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 14:27",
+   "side": "sell",
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "eur": 250,
+   "shares": 0.95196073,
+   "price": 262.6159,
    "fee": 1,
    "by": "seite"
   }
