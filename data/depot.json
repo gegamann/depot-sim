@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 48.71,
+ "cash": 97.46,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -50,8 +50,8 @@
   },
   "TSM": {
    "name": "Taiwan Semiconductor Manufacturing Company Limited",
-   "shares": 0.30169735,
-   "invested": 100,
+   "shares": 0.1508524,
+   "invested": 50,
    "fees": 1
   },
   "1ANT.DE": {
@@ -290,6 +290,17 @@
    "eur": 49.71,
    "shares": 9.69267625,
    "price": 5.1283,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 14:23",
+   "side": "sell",
+   "symbol": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "eur": 49.75,
+   "shares": 0.15084495,
+   "price": 329.8089,
    "fee": 1,
    "by": "seite"
   }
