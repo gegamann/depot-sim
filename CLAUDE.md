@@ -22,8 +22,15 @@ git add data && git commit -m "Depot: <was passiert ist>" && git push
 - Wenn Yahoo blockiert ist: Auftrag stattdessen als GitHub-Issue anlegen (Titel wie oben, z. B. `KAUF | 300 | Apple`). Die Action führt ihn aus.
 - Nach dem Auftrag: Ergebnis aus `data/last_result.txt` kurz melden.
 
+## Mehrere Depots
+- `data/accounts.json`: Liste `{id, name}`. Fehlt die Datei, gibt es nur `main` = „Hauptdepot“.
+- Dateien: `main` → `depot.json` / `history.json`, sonst `depot-<id>.json` / `history-<id>.json`.
+- Skript: `--konto <id>` (Standard `main`), z. B. `python scripts/depot.py order "KAUF | 300 | Apple" --konto nur-etfs-ab12 --by claude`. Im Issue-Titel als 4. Teil: `KAUF | 300 | Apple | <id>`.
+- Vor einem Auftrag immer klären, **in welchem Depot**.
+- `update` aktualisiert alle Depots auf einmal.
+
 ## Sparplan
-- Steht in `data/depot.json` unter `plan`: `rate` (€/Monat), `day` (1 oder 15), `alloc` (Liste `{s: Kürzel, pct: Prozent}`), `next` (nächstes Datum).
+- Steht in der Depot-Datei unter `plan`: `rate` (€/Monat), `day` (1 oder 15), `alloc` (Liste `{s: Kürzel, pct: Prozent}`), `next` (nächstes Datum).
 - Die Action führt ihn automatisch aus (ohne Gebühr). Änderungen am Sparplan nur nach Bestätigung, dann `plan` in `depot.json` bearbeiten.
 - `deposits` = alles Eingezahlte (Startkapital + Sparraten). Gewinn = Depotwert − deposits.
 

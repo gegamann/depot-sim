@@ -32,6 +32,13 @@ h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.1}
 .app{max-width:640px;margin:0 auto;padding:16px 18px calc(110px + var(--safe))}
 .bar{display:flex;justify-content:space-between;align-items:center;min-height:52px}
 .bar h1{font-size:28px;font-weight:800}
+.right{display:flex;gap:8px;align-items:center}
+.accbtn{display:flex;align-items:center;gap:6px;min-height:44px;max-width:52vw;padding:0 14px;border-radius:99px;background:var(--card);font-weight:700;font-size:16px}
+.accbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accbtn svg{width:16px;height:16px;flex:none}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.qr{background:#fff;border-radius:18px;padding:14px;width:min(280px,80vw);margin:16px auto}
+.qr svg{display:block;width:100%;height:auto}
 .icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
 .icon svg{width:22px;height:22px}
 .view{display:none}
@@ -194,9 +201,12 @@ nav button:active svg{transform:scale(.85)}
 <div class="app">
   <div class="bar">
     <h1 id="title">Depot</h1>
+    <div class="right">
+    <button class="accbtn press" id="accBtn" aria-label="Depot wechseln"><span id="accName">Hauptdepot</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button class="icon press" id="gear" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
+    </div>
   </div>
   <div id="banner"></div>
 
@@ -285,6 +295,18 @@ function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add(
 
 let token = ""; try { token = localStorage.getItem("depot_token") || ""; } catch (e) {}
 let uni = [], uniBy = {}, shown = 60;
+let accs = [{id: "main", name: "Hauptdepot"}], acc = "main";
+try { acc = localStorage.getItem("depot_acc") || "main"; } catch (e) {}
+const dfile = id => id === "main" ? "depot.json" : `depot-${id}.json`;
+const hfile = id => id === "main" ? "history.json" : `history-${id}.json`;
+const accName = id => (accs.find(a => a.id === id) || {name: "Depot"}).name;
+function setAcc(id) { acc = id; try { localStorage.setItem("depot_acc", id); } catch (e) {} }
+/* Schlüssel per QR-Code vom Laptop aufs Handy */
+if (location.hash.startsWith("#k=")) {
+  try { localStorage.setItem("depot_token", decodeURIComponent(location.hash.slice(3))); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+  setTimeout(() => toast("Handy verbunden. Du kannst jetzt kaufen."), 1500);
+}
 let depot = null, sha = null, prices = {quotes:{}}, hist = [], catalog = [], range = 31, cat = "";
 const catBy = {};
 
@@ -320,6 +342,15 @@ async function readFile(name) {
   const r = await gh("contents/data/" + name + "?ref=main&t=" + Date.now());
   return {data: JSON.parse(b64dec(r.content)), sha: r.sha};
 }
+async function putFile(name, data, msg) {
+  let sha;
+  try { sha = (await readFile(name)).sha; } catch (e) { if (e.status !== 404) throw e; }
+  return writeFile(name, data, sha, msg);
+}
+async function deleteFile(name, msg) {
+  try { const f = await readFile(name); await gh("contents/data/" + name, {method: "DELETE", body: JSON.stringify({message: msg, sha: f.sha, branch: "main"})}); }
+  catch (e) { if (e.status !== 404) throw e; }
+}
 async function writeFile(name, data, sha, msg) {
   const r = await gh("contents/data/" + name, {method: "PUT", body: JSON.stringify({message: msg, content: b64enc(JSON.stringify(data, null, 1) + "\n"), sha, branch: "main"})});
   return r.content.sha;
@@ -327,10 +358,10 @@ async function writeFile(name, data, sha, msg) {
 /* Depot ändern: frisch lesen, ändern, speichern (mit Wiederholung bei Konflikt) */
 async function mutate(fn, msg) {
   for (let i = 0; i < 4; i++) {
-    const f = await readFile("depot.json");
+    const f = await readFile(dfile(acc));
     const res = fn(f.data);
     try {
-      sha = await writeFile("depot.json", f.data, f.sha, msg);
+      sha = await writeFile(dfile(acc), f.data, f.sha, msg + (acc === "main" ? "" : ` [${accName(acc)}]`));
       depot = f.data;
       return res;
     } catch (e) {
@@ -383,14 +414,18 @@ async function getRaw(name) {
 }
 async function load() {
   try {
-    const [c, p, h] = await Promise.all([getRaw("catalog.json"), getRaw("prices.json"), getRaw("history.json").catch(() => [])]);
+    const a = token ? await readFile("accounts.json").then(f => f.data).catch(() => null) : await getRaw("accounts.json").catch(() => null);
+    if (a && a.length) accs = a;
+    if (!accs.some(x => x.id === acc)) setAcc("main");
+    $("accName").textContent = accName(acc);
+    const [c, p, h] = await Promise.all([getRaw("catalog.json"), getRaw("prices.json"), (token ? readFile(hfile(acc)).then(f => f.data) : getRaw(hfile(acc))).catch(() => [])]);
     catalog = c; prices = p; hist = h;
     for (const x of catalog) catBy[x.s] = x;
     loadUniverse();
     if (token) {
-      try { const f = await readFile("depot.json"); depot = f.data; sha = f.sha; }
-      catch (e) { if (e.status === 401) { setToken(""); toast("Schlüssel ungültig. Bitte neu verbinden."); } depot = await getRaw("depot.json"); }
-    } else depot = await getRaw("depot.json");
+      try { const f = await readFile(dfile(acc)); depot = f.data; sha = f.sha; }
+      catch (e) { if (e.status === 401) { setToken(""); toast("Schlüssel ungültig. Bitte neu verbinden."); } depot = await getRaw(dfile(acc)); }
+    } else depot = await getRaw(dfile(acc));
   } catch (e) {
     $("gain").textContent = "Daten konnten nicht geladen werden.";
     return;
@@ -829,7 +864,7 @@ async function execute(sym, side, amount, free) {
       }
     } else {
       /* Wert ohne Kurs auf der Seite: GitHub sucht ihn und führt aus */
-      const title = `${side === "buy" ? "KAUF" : "VERKAUF"} | ${amount === "all" ? "alles" : amount} | ${sym || free}`;
+      const title = `${side === "buy" ? "KAUF" : "VERKAUF"} | ${amount === "all" ? "alles" : amount} | ${sym || free}${acc === "main" ? "" : " | " + acc}`;
       $("sheet").querySelector(".info").textContent = "Wird gesucht und ausgeführt. Dauert ca. 1 Minute …";
       text = await viaIssue(title);
       if (/^Fehler/.test(text)) throw new Error(text.replace(/^Fehler:\s*/, ""));
@@ -867,7 +902,11 @@ $("gear").onclick = () => {
     <div class="info" style="text-align:left">Kurse vom ${esc(fmtDate(prices.updated || ""))} Uhr. Sie werden an Börsentagen stündlich geholt.</div>
     <div class="btns">
       ${token ? `<button class="btn sec press" id="gUpd">Kurse jetzt holen</button>` : `<button class="btn press" id="gTok">Schlüssel verbinden</button>`}
-      ${token ? `<button class="btn red press" id="gReset">Depot neu starten</button><button class="btn sec press" id="gOut">Schlüssel von diesem Gerät löschen</button>` : ""}
+      ${token ? `<button class="btn sec press" id="gQR">Handy verbinden (QR-Code)</button>
+        <button class="btn sec press" id="gRen">„${esc(accName(acc))}“ umbenennen</button>
+        <button class="btn red press" id="gReset">„${esc(accName(acc))}“ neu starten</button>
+        ${acc === "main" ? "" : `<button class="btn red press" id="gDel">„${esc(accName(acc))}“ löschen</button>`}
+        <button class="btn sec press" id="gOut">Schlüssel von diesem Gerät löschen</button>` : ""}
     </div>
     <div class="info" style="text-align:left;margin-top:14px">Spielgeld, kein echtes Geld. Kurse von Yahoo Finance, leicht verzögert. 1 € Gebühr pro Einzelkauf, Sparplan kostenlos. Keine Steuern, keine Dividenden.</div>`);
   const u = $("gUpd"); if (u) u.onclick = async () => { openSheet(`<div class="spin"></div><div class="info">Kurse werden geholt. Dauert ca. 1 Minute …</div>`);
@@ -878,15 +917,54 @@ $("gear").onclick = () => {
       <div class="btns two"><button class="btn sec press" id="rNo">Abbrechen</button><button class="btn red press" id="rYes">Neu starten</button></div>`);
     $("rNo").onclick = closeSheet; $("rYes").onclick = () => { closeSheet(); openOnboarding("new"); };
   };
+  const qr = $("gQR"); if (qr) qr.onclick = showQR;
+  const rn = $("gRen"); if (rn) rn.onclick = () => {
+    openSheet(`<h2 style="font-size:26px">Umbenennen</h2><input class="field" id="rnIn" maxlength="30" value="${esc(accName(acc))}" style="font-size:20px;margin-top:14px">
+      <div class="btns"><button class="btn press" id="rnGo">Speichern</button></div>`);
+    $("rnGo").onclick = async () => { const v = $("rnIn").value.trim(); if (!v) return;
+      try { let list; try { list = (await readFile("accounts.json")).data; } catch (e) { list = [{id: "main", name: "Hauptdepot"}]; }
+        list = list.map(a => a.id === acc ? {...a, name: v} : a); await putFile("accounts.json", list, `Depot umbenannt: ${v}`);
+        accs = list; $("accName").textContent = v; closeSheet(); toast("Gespeichert"); } catch (e) { toast(e.message); } };
+  };
+  const dl = $("gDel"); if (dl) dl.onclick = () => {
+    openSheet(`<h2 style="font-size:26px">„${esc(accName(acc))}“ löschen?</h2><div class="info" style="text-align:left;margin-top:8px">Das Depot und alle seine Aufträge sind dann weg.</div>
+      <div class="btns two"><button class="btn sec press" id="dNo">Abbrechen</button><button class="btn red press" id="dYes">Löschen</button></div>`);
+    $("dNo").onclick = closeSheet;
+    $("dYes").onclick = async () => { openSheet(`<div class="spin"></div>`);
+      try { const id = acc, nm = accName(id); const list = (await readFile("accounts.json")).data.filter(a => a.id !== id);
+        await putFile("accounts.json", list, `Depot ${nm} geloescht`); await deleteFile(dfile(id), "Depot geloescht"); await deleteFile(hfile(id), "Verlauf geloescht");
+        accs = list; setAcc("main"); closeSheet(); await load(); show("depot"); toast(`„${nm}“ gelöscht`); } catch (e) { closeSheet(); toast(e.message); } };
+  };
   const o = $("gOut"); if (o) o.onclick = () => { setToken(""); closeSheet(); renderAll(); toast("Schlüssel gelöscht"); };
 };
+
+/* ---------- QR-Code fürs Handy ---------- */
+function loadScript(src) { return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.append(sc); }); }
+async function showQR() {
+  openSheet(`<h2 style="font-size:26px">Handy verbinden</h2><div class="spin"></div>`);
+  try {
+    if (!window.qrcode) await loadScript("vendor/qrcode.js");
+    const url = location.origin + location.pathname + "#k=" + encodeURIComponent(token);
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    openSheet(`<h2 style="font-size:26px">Handy verbinden</h2>
+      <div class="qr">${q.createSvgTag({cellSize: 6, margin: 2, scalable: true})}</div>
+      <div class="step-list" style="margin:8px 0">
+        <div><span>Handy-<b>Kamera</b> öffnen und auf den Code halten.</span></div>
+        <div><span>Den Link antippen. Die Seite öffnet sich und ist <b>sofort verbunden</b>.</span></div>
+      </div>
+      <div class="info err" style="text-align:left">Der Code enthält deinen Schlüssel. Zeig ihn niemandem und mach kein Foto davon.</div>
+      <div class="btns"><button class="btn sec press" id="qOk">Fertig</button></div>`);
+    $("qOk").onclick = closeSheet;
+  } catch (e) { openSheet(`<div class="info err">QR-Code konnte nicht geladen werden.</div>`); }
+}
 
 /* ---------- Start-Assistent ---------- */
 let ob = null;
 function openOnboarding(mode) {
   const p = depot.plan || {};
-  ob = {mode, i: 0, start: mode === "new" ? 10000 : depot.start, rate: p.rate ?? 100, day: p.day || 1};
+  ob = {mode, i: 0, start: mode === "edit" ? depot.start : 10000, rate: p.rate ?? 100, day: p.day || 1, name: ""};
   ob.steps = mode === "new" ? ["hi", "start", "rate", ...(token ? [] : ["token"]), "sum"]
+           : mode === "add" ? ["name", "start", "rate", "sum"]
            : mode === "edit" ? ["rate", "sum"] : ["token"];
   $("ob").classList.add("on");
   document.body.style.overflow = "hidden";
@@ -898,7 +976,11 @@ function renderOb() {
   const st = ob.steps[ob.i], n = ob.steps.length;
   const canBack = ob.i > 0 || depot.setup;
   let body = "", foot = "", next = "Weiter";
-  if (st === "hi") {
+  if (st === "name") {
+    body = `<h2>Neues Depot</h2><p>Gib ihm einen Namen, zum Beispiel deine Strategie.</p>
+      <input class="field" id="obName" maxlength="30" placeholder="z. B. Nur ETFs" value="${esc(ob.name)}" style="font-size:22px;margin-top:18px">
+      <div class="qchips" style="justify-content:flex-start">${["Nur ETFs", "Einzelaktien", "Tech", "Dividenden", "Krypto", "Mutig"].map(v => `<button class="chip press" data-nm="${v}">${v}</button>`).join("")}</div>`;
+  } else if (st === "hi") {
     body = `<svg class="hero-art" viewBox="0 0 320 200" width="100%" aria-hidden="true">
       <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8dff" stop-opacity=".45"/><stop offset="1" stop-color="#6d8dff" stop-opacity="0"/></linearGradient></defs>
       <path d="M0 170 L40 150 L80 158 L120 120 L160 128 L200 86 L240 96 L280 50 L320 30 L320 200 L0 200Z" fill="url(#hg)"/>
@@ -930,14 +1012,14 @@ function renderOb() {
       <div class="info" id="obTokInfo" style="text-align:left;margin-top:8px">Der Schlüssel bleibt nur auf diesem Gerät.</div>`;
     next = "Verbinden";
   } else if (st === "sum") {
-    body = `<h2>${ob.mode === "edit" ? "Alles richtig?" : "Bereit?"}</h2>
+    body = `<h2>${ob.mode === "edit" ? "Alles richtig?" : "Bereit?"}</h2>${ob.mode === "add" ? `<p>${esc(ob.name)}</p>` : ""}
       <div class="list" style="margin-top:16px">
-        ${ob.mode === "new" ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Startkapital</div><b class="num">${eur(ob.start)}</b></div>` : ""}
+        ${ob.mode !== "edit" ? `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Startkapital</div><b class="num">${eur(ob.start)}</b></div>` : ""}
         <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Sparrate</div><b class="num">${eur(ob.rate)} / Monat</b></div>
         <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div class="nm">Eingezahlt am</div><b class="num">${ob.day}. des Monats</b></div>
       </div>
       <p style="margin-top:14px">${ob.mode === "new" ? "Danach suchst du dir aus, was du kaufen willst. " : ""}${ob.rate > 0 ? `Erste Sparrate am ${esc(fmtDate(nextDate(ob.day)))}.` : ""}</p>`;
-    next = ob.mode === "new" ? "Depot starten" : "Speichern";
+    next = ob.mode === "edit" ? "Speichern" : "Depot starten";
   }
   $("ob").innerHTML = `<div class="ob-top">
       <button class="icon press" id="obBack" aria-label="Zurück" style="${canBack ? "" : "visibility:hidden"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -950,6 +1032,8 @@ function renderOb() {
 function fit(inp) { const f = () => inp.style.width = Math.max(1, inp.value.length || 1) + 0.15 + "ch"; inp.addEventListener("input", f); f(); return f; }
 function bindOb(st) {
   $("obBack").onclick = () => { if (ob.i > 0) { ob.i--; renderOb(); } else closeOb(); };
+  $("ob").querySelectorAll("[data-nm]").forEach(b => b.onclick = () => { $("obName").value = b.dataset.nm; });
+  if ($("obName")) setTimeout(() => $("obName").focus({preventScroll: true}), 400);
   const inp = $("obIn");
   if (inp) {
     const f = fit(inp);
@@ -962,6 +1046,7 @@ function bindOb(st) {
 
 async function nextOb(st) {
   const btn = $("obNext");
+  if (st === "name") { const v = $("obName").value.trim(); if (!v) return toast("Bitte einen Namen eingeben"); if (accs.some(a => a.name.toLowerCase() === v.toLowerCase())) return toast("Den Namen gibt es schon"); ob.name = v; }
   if (st === "start") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.start = v; }
   if (st === "rate") { const v = parseEuro($("obIn").value); if (!(v >= 0)) return toast("Bitte eine Zahl eingeben"); ob.rate = v; }
   if (st === "token") {
@@ -981,10 +1066,10 @@ async function nextOb(st) {
   }
   if (st === "sum") {
     btn.disabled = true; btn.textContent = "Speichere …";
-    try { ob.mode === "new" ? await startDepot() : await savePlan(); }
+    try { ob.mode === "add" ? await addAccount() : ob.mode === "new" ? await startDepot() : await savePlan(); }
     catch (e) { btn.disabled = false; btn.textContent = "Nochmal versuchen"; return toast(e.message); }
-    closeOb(); renderAll(); show(ob.mode === "new" ? "trade" : "plan");
-    toast(ob.mode === "new" ? "Depot gestartet" : "Sparplan gespeichert");
+    closeOb(); renderAll(); show(ob.mode === "edit" ? "plan" : "trade");
+    toast(ob.mode === "edit" ? "Sparplan gespeichert" : "Depot gestartet");
     return;
   }
   ob.i++; renderOb();
@@ -997,8 +1082,81 @@ async function startDepot() {
     Object.assign(d, {setup: true, start: ob.start, deposits: ob.start, fee: 1, cash: ob.start, created: today(), positions: {}, trades: [], plan});
     d.trades.push({date: stamp(), side: "in", symbol: "", name: "Startkapital eingezahlt", eur: ob.start, shares: 0, price: 0, fee: 0, by: "start"});
   }, `Depot gestartet mit ${ob.start} EUR`);
-  try { const h = await readFile("history.json"); hist = [{d: today(), v: ob.start, e: ob.start}]; await writeFile("history.json", hist, h.sha, "Verlauf neu"); } catch (e) {}
+  try { hist = [{d: today(), v: ob.start, e: ob.start}]; await putFile(hfile(acc), hist, "Verlauf neu"); } catch (e) {}
 }
+function freshDepot() {
+  const d = {setup: true, start: ob.start, deposits: ob.start, fee: 1, cash: ob.start, created: today(), positions: {}, trades: [],
+    plan: {rate: ob.rate, day: ob.day, alloc: [], next: nextDate(ob.day)}};
+  d.trades.push({date: stamp(), side: "in", symbol: "", name: "Startkapital eingezahlt", eur: ob.start, shares: 0, price: 0, fee: 0, by: "start"});
+  return d;
+}
+async function addAccount() {
+  const id = (ob.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20) || "depot") + "-" + Math.random().toString(36).slice(2, 6);
+  const d = freshDepot();
+  await putFile(dfile(id), d, `Neues Depot ${ob.name}`);
+  await putFile(hfile(id), [{d: today(), v: ob.start, e: ob.start}], "Verlauf neu");
+  let list; try { list = (await readFile("accounts.json")).data; } catch (e) { list = [{id: "main", name: "Hauptdepot"}]; }
+  list.push({id, name: ob.name});
+  await putFile("accounts.json", list, `Depot ${ob.name} angelegt`);
+  accs = list; setAcc(id); $("accName").textContent = ob.name;
+  depot = d; hist = [{d: today(), v: ob.start, e: ob.start}];
+}
+
+/* ---------- Depots wechseln und vergleichen ---------- */
+const COLORS = ["#6d8dff", "#2fd27a", "#ffb547", "#ff6bd6", "#4dd0e1", "#ff8a5b", "#b48cff", "#c6f432"];
+async function loadAccData(a) {
+  const get = n => token ? readFile(n).then(f => f.data) : getRaw(n);
+  const [d, h] = await Promise.all([get(dfile(a.id)), get(hfile(a.id)).catch(() => [])]);
+  const sec = Object.entries(d.positions || {}).reduce((x, [s, p]) => { const q = quoteOf(s); return x + p.shares * (q ? q.price : p.invested / p.shares); }, 0);
+  const total = d.cash + sec, dep = d.deposits ?? d.start;
+  return {a, d, h, total, dep, g: total - dep, r: dep ? (total - dep) / dep * 100 : 0};
+}
+async function openAccounts() {
+  openSheet(`<h2 style="font-size:26px">Deine Depots</h2><div class="spin"></div>`);
+  let data;
+  try { data = await Promise.all(accs.map(a => loadAccData(a).catch(() => null))); } catch (e) { data = []; }
+  data = data.filter(Boolean).filter(x => x.d.setup !== false || x.a.id === acc);
+  const ranked = [...data].sort((x, y) => y.r - x.r);
+  const col = id => COLORS[accs.findIndex(a => a.id === id) % COLORS.length];
+  openSheet(`<h2 style="font-size:26px;margin-bottom:4px">Deine Depots</h2>
+    ${data.length > 1 ? `<div class="lbl">Vergleich: Rendite in % seit Start</div><div class="fig" id="cmpFig" style="height:190px"></div>` : ""}
+    <div class="list" style="margin-top:10px">${ranked.map((x, i) => `<button class="row" data-acc="${esc(x.a.id)}" style="${x.a.id === acc ? "background:var(--card2)" : ""}">
+      <span class="logo" style="background:${col(x.a.id)}">${data.length > 1 ? i + 1 : "★"}</span>
+      <div><div class="nm">${esc(x.a.name)}${x.a.id === acc ? " ✓" : ""}</div><div class="sb">Eingezahlt ${eur(x.dep)}</div></div>
+      <div class="rt"><b class="num">${eur(x.total)}</b><span class="pill num ${cls(x.r)}">${pct(x.r)}</span></div></button>`).join("")}</div>
+    ${data.length > 1 ? `<div class="lbl" style="margin:10px 4px 0">Platz 1 ist das Depot mit der besten Rendite.</div>` : ""}
+    <div class="btns">${token ? `<button class="btn press" id="accAdd">+ Neues Depot</button>` : `<div class="info">Zum Anlegen erst den Schlüssel verbinden.</div>`}</div>`);
+  $("sheet").querySelectorAll("[data-acc]").forEach(b => b.onclick = async () => {
+    if (b.dataset.acc === acc) return closeSheet();
+    setAcc(b.dataset.acc); $("accName").textContent = accName(acc); closeSheet(); closeAsset();
+    $("total").textContent = "…"; await load(); show("depot"); toast(accName(acc));
+  });
+  const add = $("accAdd"); if (add) add.onclick = () => { closeSheet(); openOnboarding("add"); };
+  if (data.length > 1) drawCompare(data, col);
+}
+function drawCompare(data, col) {
+  const fig = $("cmpFig"); if (!fig) return;
+  const series = data.map(x => {
+    let pts = [{d: x.d.created, v: x.d.start, e: x.d.start}, ...x.h.filter(p => p.d >= x.d.created)];
+    pts = Object.values(Object.fromEntries(pts.map(p => [p.d, p])));
+    const t = today(); pts = pts.filter(p => p.d !== t); pts.push({d: t, v: x.total, e: x.dep});
+    return {id: x.a.id, pts: pts.map(p => [p.d, (p.e ?? p.v) ? (p.v - (p.e ?? p.v)) / (p.e ?? p.v) * 100 : 0])};
+  });
+  const dates = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort();
+  if (dates.length < 2) { fig.innerHTML = `<div class="empty">Der Vergleich erscheint ab dem zweiten Tag.</div>`; return; }
+  const W = fig.clientWidth, H = fig.clientHeight, P = 6;
+  const vs = series.flatMap(s => s.pts.map(p => p[1]));
+  let lo = Math.min(0, ...vs), hi = Math.max(0, ...vs); if (hi - lo < 0.5) { lo -= .5; hi += .5; }
+  const x = d => P + dates.indexOf(d) * (W - 2 * P) / (dates.length - 1);
+  const y = v => P + (hi - v) * (H - 2 * P - 20) / (hi - lo);
+  fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vergleich der Depots">
+    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="4 6"/>
+    <text x="${W}" y="${y(0) - 4}" fill="var(--sub)" font-size="12" text-anchor="end">0 %</text>
+    ${series.map(s => `<path d="${s.pts.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}" fill="none" stroke="${col(s.id)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}
+    <text x="0" y="${H - 2}" fill="var(--sub)" font-size="12">${esc(fmtDate(dates[0]))}</text>
+    <text x="${W}" y="${H - 2}" fill="var(--sub)" font-size="12" text-anchor="end">${esc(fmtDate(dates[dates.length - 1]))}</text></svg>`;
+}
+$("accBtn").onclick = openAccounts;
 async function savePlan() {
   await mutate(d => {
     const old = d.plan || {alloc: []};

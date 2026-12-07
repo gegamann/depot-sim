@@ -281,11 +281,26 @@ def batch_quotes(cat):
     return out
 
 
-def update(depot, prices, history):
+ACCOUNTS = DATA / "accounts.json"
+
+
+def accounts():
+    acc = load(ACCOUNTS, None)
+    return acc if acc else [{"id": "main", "name": "Hauptdepot"}]
+
+
+def dpath(acc_id):
+    return DEPOT if acc_id == "main" else DATA / f"depot-{acc_id}.json"
+
+
+def hpath(acc_id):
+    return HISTORY if acc_id == "main" else DATA / f"history-{acc_id}.json"
+
+
+def get_quotes(prices, need):
     errors = []
     cat = load(DATA / "catalog.json", [])
     quotes = batch_quotes(cat) if cat else {}
-    need = set(depot["positions"]) | {a["s"] for a in (depot.get("plan") or {}).get("alloc", [])}
     for sym in need - set(quotes):
         try:
             quotes[sym] = quote(sym)
@@ -293,20 +308,42 @@ def update(depot, prices, history):
             errors.append(f"{sym}: {e}")
             if sym in prices.get("quotes", {}):
                 quotes[sym] = prices["quotes"][sym]
-    plan_msgs = run_plan(depot, quotes)
     prices["quotes"] = quotes
     prices["updated"] = now().strftime("%Y-%m-%d %H:%M")
     prices["errors"] = errors
+    return quotes, errors
+
+
+def need_of(depot):
+    return set(depot["positions"]) | {a["s"] for a in (depot.get("plan") or {}).get("alloc", [])}
+
+
+def finish(depot, history, quotes):
+    """Sparplan ausfuehren + Tageswert in den Verlauf schreiben."""
+    plan_msgs = run_plan(depot, quotes)
     total = depot["cash"] + sum(p["shares"] * quotes[s]["price"] for s, p in depot["positions"].items() if s in quotes)
     day = now().strftime("%Y-%m-%d")
     history = [h for h in history if h["d"] != day]
     history.append({"d": day, "v": round(total, 2), "e": round(depot.get("deposits", depot["start"]), 2)})
-    msg = f"Aktualisiert. Depotwert: {total:.2f} EUR"
-    if plan_msgs:
-        msg += ". " + "; ".join(plan_msgs)
+    return history, total, plan_msgs
+
+
+def update_all(prices):
+    accs = accounts()
+    deps = {a["id"]: load(dpath(a["id"]), None) or new_depot() for a in accs}
+    need = set().union(*[need_of(d) for d in deps.values()])
+    quotes, errors = get_quotes(prices, need)
+    parts = []
+    for a in accs:
+        d = deps[a["id"]]
+        hist, total, pm = finish(d, load(hpath(a["id"]), []), quotes)
+        save(dpath(a["id"]), d)
+        save(hpath(a["id"]), hist)
+        parts.append(f"{a['name']}: {total:.2f} EUR" + (" (" + "; ".join(pm) + ")" if pm else ""))
+    msg = "Aktualisiert. " + " | ".join(parts)
     if errors:
         msg += f" (Fehler: {'; '.join(errors)})"
-    return history, msg
+    return msg
 
 
 def chart_name(sym):
@@ -320,7 +357,8 @@ def charts(depot, only=None):
     cur = {c["s"]: c.get("cur") or "EUR" for c in cat}
     have = []
     meta = load(DATA / "charts_index.json", {})
-    syms = only or list(dict.fromkeys([c["s"] for c in cat] + list(depot["positions"]) + list(meta)))
+    held = [s for a in accounts() for s in (load(dpath(a["id"]), None) or {"positions": {}})["positions"]]
+    syms = only or list(dict.fromkeys([c["s"] for c in cat] + held + list(meta)))
     for s in syms:
         if s not in cur:
             try:
@@ -423,47 +461,56 @@ def universe(path):
 
 def main():
     args = sys.argv[1:]
-    by = "seite"
-    if "--by" in args:
-        i = args.index("--by")
-        by = args[i + 1]
-        del args[i:i + 2]
+    by, acc = "seite", "main"
+    for flag in ("--by", "--konto"):
+        if flag in args:
+            i = args.index(flag)
+            if flag == "--by":
+                by = args[i + 1]
+            else:
+                acc = args[i + 1]
+            del args[i:i + 2]
     if not args:
         print(__doc__)
         return 1
     DATA.mkdir(exist_ok=True)
-    depot = load(DEPOT, None) or new_depot()
     prices = load(PRICES, {"quotes": {}})
-    history = load(HISTORY, [])
     cmd = args[0]
     try:
-        if cmd == "reset":
-            depot = new_depot(float(args[1]) if len(args) > 1 else 10000)
-            prices, history = {"quotes": {}}, []
-            msg = f"Depot neu gestartet mit {depot['start']:.2f} EUR."
-        elif cmd == "order":
-            msg = order(depot, prices, args[1], by)
-        elif cmd == "universe":
+        if cmd == "universe":
             msg = universe(args[1])
             print(msg)
             return 0
-        elif cmd in ("charts", "chart"):
-            msg = charts(depot, [args[1]] if cmd == "chart" else None)
+        if cmd in ("charts", "chart"):
+            msg = charts(None, [args[1]] if cmd == "chart" else None)
             RESULT.write_text(msg + "\n", encoding="utf-8")
             print(msg)
             return 0
+        if cmd == "order":
+            text = args[1]
+            parts = [x.strip() for x in text.split("|")]
+            if len(parts) == 4:  # KAUF | 500 | Apple | konto-id
+                acc, text = parts[3] or "main", " | ".join(parts[:3])
+        if acc not in {a["id"] for a in accounts()}:
+            raise RuntimeError(f"Depot '{acc}' gibt es nicht")
+        if cmd == "reset":
+            save(dpath(acc), new_depot(float(args[1]) if len(args) > 1 else 10000))
+            save(hpath(acc), [])
+            msg = "Depot neu gestartet."
+        elif cmd == "order":
+            depot = load(dpath(acc), None) or new_depot()
+            msg = order(depot, prices, text, by)
+            save(dpath(acc), depot)
         elif cmd != "update":
             raise RuntimeError(f"Unbekannter Befehl: {cmd}")
-        history, umsg = update(depot, prices, history)
+        umsg = update_all(prices)
         if cmd == "update":
             msg = umsg
         ok = True
     except Exception as e:
         msg, ok = f"Fehler: {e}", False
     if ok:
-        save(DEPOT, depot)
         save(PRICES, prices)
-        save(HISTORY, history)
     RESULT.write_text(msg + "\n", encoding="utf-8")
     print(msg)
     return 0 if ok else 2
