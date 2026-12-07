@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 33.9,
+ "cash": 0,
  "created": "2026-12-07",
  "positions": {
   "GOOGL": {
@@ -34,6 +34,12 @@
    "name": "Samsung Electronics Co., Ltd.",
    "shares": 0.52249412,
    "invested": 1661.1,
+   "fees": 1
+  },
+  "AMZN": {
+   "name": "Amazon",
+   "shares": 0.13956705,
+   "invested": 32.9,
    "fees": 1
   }
  },
@@ -101,6 +107,17 @@
    "eur": 1661.1,
    "shares": 0.52249412,
    "price": 3179.1745,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 17:10",
+   "side": "buy",
+   "symbol": "AMZN",
+   "name": "Amazon",
+   "eur": 32.9,
+   "shares": 0.13956705,
+   "price": 235.729,
    "fee": 1,
    "by": "seite"
   }
