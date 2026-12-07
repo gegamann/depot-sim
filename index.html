@@ -430,10 +430,25 @@ async function load() {
     $("gain").textContent = "Daten konnten nicht geladen werden.";
     return;
   }
+  lastLoad = Date.now();
   renderAll();
-  if (!depot.setup) openOnboarding("new");
+  if (apSym) renderAsset();
+  if (!depot.setup) { if (!$("ob").classList.contains("on")) openOnboarding("new"); }
   else autoRefresh();
 }
+/* Andere Geräte: Seite holt sich neue Daten, sobald sie wieder sichtbar ist, und jede Minute */
+let lastLoad = 0, busy = false;
+async function sync(force) {
+  if (busy || document.hidden) return;
+  if (!force && Date.now() - lastLoad < 15000) return;
+  if ($("ob").classList.contains("on") || $("sheet").classList.contains("on")) return;
+  busy = true;
+  try { await load(); } finally { busy = false; }
+}
+document.addEventListener("visibilitychange", () => sync());
+window.addEventListener("focus", () => sync());
+window.addEventListener("pageshow", e => { if (e.persisted) sync(true); });
+setInterval(() => sync(), 60000);
 async function autoRefresh() {
   if (!token || !prices.updated) return;
   const [d, t] = prices.updated.split(" "); const age = (Date.now() - new Date(d + "T" + t)) / 6e4;
@@ -482,6 +497,7 @@ function renderDepot() {
   $("gain").className = "gain num " + cls(g);
   $("gain").textContent = `${sign(g)} (${pct(t.dep ? g / t.dep * 100 : 0)}) gesamt`;
   $("tday").textContent = t.rows.length ? `${depot.created === today() ? "" : "Heute " + sign(t.day) + " · "}Kurse vom ${fmtDate(prices.updated || "")} Uhr` : "";
+  $("tday").textContent += (t.rows.length ? " · " : "") + "Stand " + new Date().toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
   $("tCash").textContent = eur(depot.cash);
   $("tDep").textContent = eur(t.dep);
   $("positions").innerHTML = t.rows.length ? t.rows.map(r => {
