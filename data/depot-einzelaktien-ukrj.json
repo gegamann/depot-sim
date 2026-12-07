@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 1696,
+ "cash": 33.9,
  "created": "2026-12-07",
  "positions": {
   "GOOGL": {
@@ -28,6 +28,12 @@
    "name": "Visa",
    "shares": 1.24648801,
    "invested": 500,
+   "fees": 1
+  },
+  "BC94.L": {
+   "name": "Samsung Electronics Co., Ltd.",
+   "shares": 0.52249412,
+   "invested": 1661.1,
    "fees": 1
   }
  },
@@ -84,6 +90,17 @@
    "eur": 500,
    "shares": 1.24648801,
    "price": 401.127,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 17:09",
+   "side": "buy",
+   "symbol": "BC94.L",
+   "name": "Samsung Electronics Co., Ltd.",
+   "eur": 1661.1,
+   "shares": 0.52249412,
+   "price": 3179.1745,
    "fee": 1,
    "by": "seite"
   }
