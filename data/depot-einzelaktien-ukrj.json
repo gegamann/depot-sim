@@ -1,0 +1,28 @@
+{
+ "setup": true,
+ "start": 10000,
+ "deposits": 10000,
+ "fee": 1,
+ "cash": 10000,
+ "created": "2026-12-07",
+ "positions": {},
+ "trades": [
+  {
+   "date": "2026-12-07 17:05",
+   "side": "in",
+   "symbol": "",
+   "name": "Startkapital eingezahlt",
+   "eur": 10000,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "start"
+  }
+ ],
+ "plan": {
+  "rate": 50,
+  "day": 1,
+  "alloc": [],
+  "next": "2027-01-01"
+ }
+}
