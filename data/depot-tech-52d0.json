@@ -3,9 +3,16 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 10000,
+ "cash": 0,
  "created": "2026-12-07",
- "positions": {},
+ "positions": {
+  "NVDA": {
+   "name": "Nvidia",
+   "shares": 83.00618225,
+   "invested": 9999,
+   "fees": 1
+  }
+ },
  "trades": [
   {
    "date": "2026-12-07 17:14",
@@ -17,6 +24,17 @@
    "price": 0,
    "fee": 0,
    "by": "start"
+  },
+  {
+   "date": "2026-12-07 17:15",
+   "side": "buy",
+   "symbol": "NVDA",
+   "name": "Nvidia",
+   "eur": 9999,
+   "shares": 83.00618225,
+   "price": 120.4609,
+   "fee": 1,
+   "by": "seite"
   }
  ],
  "plan": {
