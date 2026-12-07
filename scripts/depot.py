@@ -157,7 +157,7 @@ def quote(sym):
     price = closes[-1] / div / rate
     prev = (closes[-2] / div / rate) if len(closes) > 1 else price
     cat = {c["s"]: c["n"] for c in load(DATA / "catalog.json", [])}
-    name = cat.get(sym) or NICE_NAMES.get(sym) or m.get("longName") or m.get("shortName") or sym
+    name = cat.get(sym) or NICE_NAMES.get(sym) or m.get("longName") or re.sub(r"\s{2,}\S{1,3}$", "", m.get("shortName") or "").strip() or sym
     return {"name": name, "type": m.get("instrumentType", ""), "currency": cur,
             "price": round(price, 6), "prev": round(prev, 6)}
 

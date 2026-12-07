@@ -1,0 +1,403 @@
+{
+ "setup": true,
+ "start": 10000.0,
+ "deposits": 10000.0,
+ "fee": 1.0,
+ "cash": 79.0,
+ "created": "2026-12-07",
+ "positions": {
+  "EUNL.DE": {
+   "name": "iShares Core MSCI World",
+   "shares": 9.3494347,
+   "invested": 1200.0,
+   "fees": 1.0
+  },
+  "IS3N.DE": {
+   "name": "iShares Core MSCI EM IMI",
+   "shares": 18.16324296,
+   "invested": 800.0,
+   "fees": 1.0
+  },
+  "LLY": {
+   "name": "Eli Lilly",
+   "shares": 0.4584072,
+   "invested": 600.0,
+   "fees": 1.0
+  },
+  "V": {
+   "name": "Visa",
+   "shares": 1.49517681,
+   "invested": 600.0,
+   "fees": 1.0
+  },
+  "COST": {
+   "name": "Costco Wholesale Corporation",
+   "shares": 0.4916004,
+   "invested": 500.0,
+   "fees": 1.0
+  },
+  "MUV2.DE": {
+   "name": "Munich Re",
+   "shares": 0.76923077,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "BRK-B": {
+   "name": "Berkshire Hathaway",
+   "shares": 0.84540959,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "CRWD": {
+   "name": "CrowdStrike Holdings, Inc.",
+   "shares": 1.73352939,
+   "invested": 400.0,
+   "fees": 1.0
+  },
+  "SPOT": {
+   "name": "Spotify Technology S.A.",
+   "shares": 0.50606333,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "NVDA": {
+   "name": "Nvidia",
+   "shares": 5.38217232,
+   "invested": 650.0,
+   "fees": 1.0
+  },
+  "TSM": {
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "shares": 1.57904049,
+   "invested": 500.0,
+   "fees": 1.0
+  },
+  "ASML.AS": {
+   "name": "ASML",
+   "shares": 0.40776384,
+   "invested": 500.0,
+   "fees": 1.0
+  },
+  "GOOGL": {
+   "name": "Alphabet (Google)",
+   "shares": 1.87336214,
+   "invested": 500.0,
+   "fees": 1.0
+  },
+  "RHM.DE": {
+   "name": "Rheinmetall",
+   "shares": 0.3833376,
+   "invested": 300.0,
+   "fees": 1.0
+  },
+  "1ANT.DE": {
+   "name": "Anthropic PBC",
+   "shares": 4.12844037,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "SPX.DE": {
+   "name": "Space Exploration Technologies Corp.",
+   "shares": 3.73443983,
+   "invested": 450.0,
+   "fees": 1.0
+  },
+  "BTC-EUR": {
+   "name": "Bitcoin",
+   "shares": 0.0079678,
+   "invested": 350.0,
+   "fees": 1.0
+  },
+  "ETH-EUR": {
+   "name": "Ethereum",
+   "shares": 0.18408611,
+   "invested": 250.0,
+   "fees": 1.0
+  },
+  "SOL-EUR": {
+   "name": "Solana",
+   "shares": 2.63388933,
+   "invested": 150.0,
+   "fees": 1.0
+  },
+  "RKLB": {
+   "name": "Rocket Lab Corporation",
+   "shares": 1.96632426,
+   "invested": 100.0,
+   "fees": 1.0
+  },
+  "4GLD.DE": {
+   "name": "Gold (1 Gramm)",
+   "shares": 3.58102069,
+   "invested": 400.0,
+   "fees": 1.0
+  }
+ },
+ "trades": [
+  {
+   "date": "2026-12-07 16:41",
+   "side": "in",
+   "symbol": "",
+   "name": "Startkapital eingezahlt",
+   "eur": 10000,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "start"
+  },
+  {
+   "date": "2026-12-07 16:41",
+   "side": "buy",
+   "symbol": "EUNL.DE",
+   "name": "iShares Core MSCI World",
+   "eur": 1200.0,
+   "shares": 9.3494347,
+   "price": 128.35,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:41",
+   "side": "buy",
+   "symbol": "IS3N.DE",
+   "name": "iShares Core MSCI EM IMI",
+   "eur": 800.0,
+   "shares": 18.16324296,
+   "price": 44.045,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:41",
+   "side": "buy",
+   "symbol": "LLY",
+   "name": "Eli Lilly",
+   "eur": 600.0,
+   "shares": 0.4584072,
+   "price": 1308.88,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:41",
+   "side": "buy",
+   "symbol": "V",
+   "name": "Visa",
+   "eur": 600.0,
+   "shares": 1.49517681,
+   "price": 401.2903,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "COST",
+   "name": "Costco Wholesale Corporation",
+   "eur": 500.0,
+   "shares": 0.4916004,
+   "price": 1017.0862,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "MUV2.DE",
+   "name": "Munich Re",
+   "eur": 450.0,
+   "shares": 0.76923077,
+   "price": 585.0,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "BRK-B",
+   "name": "Berkshire Hathaway",
+   "eur": 450.0,
+   "shares": 0.84540959,
+   "price": 532.2864,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "CRWD",
+   "name": "CrowdStrike Holdings, Inc.",
+   "eur": 400.0,
+   "shares": 1.73352939,
+   "price": 230.7431,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "SPOT",
+   "name": "Spotify Technology S.A.",
+   "eur": 300.0,
+   "shares": 0.50606333,
+   "price": 592.8112,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "NVDA",
+   "name": "Nvidia",
+   "eur": 650.0,
+   "shares": 5.38217232,
+   "price": 120.7691,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "eur": 500.0,
+   "shares": 1.57904049,
+   "price": 316.648,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:42",
+   "side": "buy",
+   "symbol": "ASML.AS",
+   "name": "ASML",
+   "eur": 500.0,
+   "shares": 0.40776384,
+   "price": 1226.2,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "eur": 500.0,
+   "shares": 1.87336214,
+   "price": 266.8998,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "RHM.DE",
+   "name": "Rheinmetall",
+   "eur": 300.0,
+   "shares": 0.3833376,
+   "price": 782.6,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "1ANT.DE",
+   "name": "Anthropic PBC",
+   "eur": 450.0,
+   "shares": 4.12844037,
+   "price": 109.0,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "SPX.DE",
+   "name": "Space Exploration Technologies Corp.",
+   "eur": 450.0,
+   "shares": 3.73443983,
+   "price": 120.5,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "BTC-EUR",
+   "name": "Bitcoin",
+   "eur": 350.0,
+   "shares": 0.0079678,
+   "price": 43926.7812,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "ETH-EUR",
+   "name": "Ethereum",
+   "eur": 250.0,
+   "shares": 0.18408611,
+   "price": 1358.0601,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "SOL-EUR",
+   "name": "Solana",
+   "eur": 150.0,
+   "shares": 2.63388933,
+   "price": 56.95,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "RKLB",
+   "name": "Rocket Lab Corporation",
+   "eur": 100.0,
+   "shares": 1.96632426,
+   "price": 50.8563,
+   "fee": 1.0,
+   "by": "claude"
+  },
+  {
+   "date": "2026-12-07 16:43",
+   "side": "buy",
+   "symbol": "4GLD.DE",
+   "name": "Gold (1 Gramm)",
+   "eur": 400.0,
+   "shares": 3.58102069,
+   "price": 111.7,
+   "fee": 1.0,
+   "by": "claude"
+  }
+ ],
+ "plan": {
+  "rate": 50,
+  "day": 1,
+  "next": "2027-01-01",
+  "alloc": [
+   {
+    "s": "EUNL.DE",
+    "eur": 10
+   },
+   {
+    "s": "NVDA",
+    "eur": 15
+   },
+   {
+    "s": "GOOGL",
+    "eur": 15
+   },
+   {
+    "s": "V",
+    "eur": 10
+   }
+  ]
+ }
+}
