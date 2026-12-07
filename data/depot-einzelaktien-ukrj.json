@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 3998,
+ "cash": 2197,
  "created": "2026-12-07",
  "positions": {
   "GOOGL": {
@@ -16,6 +16,12 @@
    "name": "Palantir",
    "shares": 6.12885307,
    "invested": 1000,
+   "fees": 1
+  },
+  "1810.HK": {
+   "name": "Xiaomi Corporation",
+   "shares": 633.20662165,
+   "invested": 1800,
    "fees": 1
   }
  },
@@ -50,6 +56,17 @@
    "eur": 1000,
    "shares": 6.12885307,
    "price": 163.1627,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 17:08",
+   "side": "buy",
+   "symbol": "1810.HK",
+   "name": "Xiaomi Corporation",
+   "eur": 1800,
+   "shares": 633.20662165,
+   "price": 2.8427,
    "fee": 1,
    "by": "seite"
   }
