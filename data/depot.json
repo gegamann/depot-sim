@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 346.46,
+ "cash": 25.46,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -58,6 +58,12 @@
    "name": "Anthropic PBC",
    "shares": 4.53555878,
    "invested": 500,
+   "fees": 1
+  },
+  "TM": {
+   "name": "Toyota Motor Corporation",
+   "shares": 1.60108874,
+   "invested": 320,
    "fees": 1
   }
  },
@@ -312,6 +318,17 @@
    "eur": 250,
    "shares": 0.95196073,
    "price": 262.6159,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 14:30",
+   "side": "buy",
+   "symbol": "TM",
+   "name": "Toyota Motor Corporation",
+   "eur": 320,
+   "shares": 1.60108874,
+   "price": 199.864,
    "fee": 1,
    "by": "seite"
   }
