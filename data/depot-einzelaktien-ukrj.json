@@ -3,7 +3,7 @@
  "start": 10000,
  "deposits": 10000,
  "fee": 1,
- "cash": 2197,
+ "cash": 1696,
  "created": "2026-12-07",
  "positions": {
   "GOOGL": {
@@ -22,6 +22,12 @@
    "name": "Xiaomi Corporation",
    "shares": 633.20662165,
    "invested": 1800,
+   "fees": 1
+  },
+  "V": {
+   "name": "Visa",
+   "shares": 1.24648801,
+   "invested": 500,
    "fees": 1
   }
  },
@@ -67,6 +73,17 @@
    "eur": 1800,
    "shares": 633.20662165,
    "price": 2.8427,
+   "fee": 1,
+   "by": "seite"
+  },
+  {
+   "date": "2026-12-07 17:08",
+   "side": "buy",
+   "symbol": "V",
+   "name": "Visa",
+   "eur": 500,
+   "shares": 1.24648801,
+   "price": 401.127,
    "fee": 1,
    "by": "seite"
   }
