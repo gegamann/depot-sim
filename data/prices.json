@@ -130,141 +130,141 @@
    "name": "Apple",
    "type": "Aktie",
    "currency": "USD",
-   "price": 316.582451,
-   "prev": 308.118633
+   "price": 315.974492,
+   "prev": 307.526928
   },
   "MSFT": {
    "name": "Microsoft",
    "type": "Aktie",
    "currency": "USD",
-   "price": 423.800181,
-   "prev": 411.662163
+   "price": 422.986323,
+   "prev": 410.871615
   },
   "NVDA": {
    "name": "Nvidia",
    "type": "Aktie",
    "currency": "USD",
-   "price": 132.365504,
-   "prev": 129.131822
+   "price": 132.111312,
+   "prev": 128.88384
   },
   "AMZN": {
    "name": "Amazon",
    "type": "Aktie",
    "currency": "USD",
-   "price": 247.803373,
-   "prev": 243.163727
+   "price": 247.327497,
+   "prev": 242.69676
   },
   "GOOGL": {
    "name": "Alphabet (Google)",
    "type": "Aktie",
    "currency": "USD",
-   "price": 264.777862,
-   "prev": 262.369023
+   "price": 264.269388,
+   "prev": 261.865175
   },
   "META": {
    "name": "Meta",
    "type": "Aktie",
    "currency": "USD",
-   "price": 667.788765,
-   "prev": 659.671715
+   "price": 666.506357,
+   "prev": 658.404895
   },
   "TSLA": {
    "name": "Tesla",
    "type": "Aktie",
    "currency": "USD",
-   "price": 368.668189,
-   "prev": 352.452911
+   "price": 367.960206,
+   "prev": 351.776067
   },
   "NFLX": {
    "name": "Netflix",
    "type": "Aktie",
    "currency": "USD",
-   "price": 57.672067,
-   "prev": 56.687902
+   "price": 57.561314,
+   "prev": 56.57904
   },
   "AMD": {
    "name": "AMD",
    "type": "Aktie",
    "currency": "USD",
-   "price": 480.684947,
-   "prev": 475.379797
+   "price": 479.76185,
+   "prev": 474.466888
   },
   "PLTR": {
    "name": "Palantir",
    "type": "Aktie",
    "currency": "USD",
-   "price": 191.452889,
-   "prev": 182.586039
+   "price": 191.085227,
+   "prev": 182.235405
   },
   "AVGO": {
    "name": "Broadcom",
    "type": "Aktie",
    "currency": "USD",
-   "price": 366.531146,
-   "prev": 364.656546
+   "price": 365.827267,
+   "prev": 363.956267
   },
   "JPM": {
    "name": "JPMorgan",
    "type": "Aktie",
    "currency": "USD",
-   "price": 285.154783,
-   "prev": 282.033558
+   "price": 284.607178,
+   "prev": 281.491947
   },
   "V": {
    "name": "Visa",
    "type": "Aktie",
    "currency": "USD",
-   "price": 401.361217,
-   "prev": 397.077778
+   "price": 400.590451,
+   "prev": 396.315238
   },
   "KO": {
    "name": "Coca-Cola",
    "type": "Aktie",
    "currency": "USD",
-   "price": 87.52507,
-   "prev": 86.972066
+   "price": 87.356988,
+   "prev": 86.805047
   },
   "MCD": {
    "name": "McDonald's",
    "type": "Aktie",
    "currency": "USD",
-   "price": 264.88098,
-   "prev": 262.144052
+   "price": 264.372308,
+   "prev": 261.640636
   },
   "DIS": {
    "name": "Disney",
    "type": "Aktie",
    "currency": "USD",
-   "price": 121.024169,
-   "prev": 118.446601
+   "price": 120.791757,
+   "prev": 118.219139
   },
   "NKE": {
    "name": "Nike",
    "type": "Aktie",
    "currency": "USD",
-   "price": 29.759274,
-   "prev": 31.877571
+   "price": 29.702125,
+   "prev": 31.816354
   },
   "BRK-B": {
    "name": "Berkshire Hathaway",
    "type": "Aktie",
    "currency": "USD",
-   "price": 540.044114,
-   "prev": 531.09291
+   "price": 539.007024,
+   "prev": 530.073011
   },
   "LLY": {
    "name": "Eli Lilly",
    "type": "Aktie",
    "currency": "USD",
-   "price": 1232.549475,
-   "prev": 1241.922474
+   "price": 1230.182512,
+   "prev": 1239.537512
   },
   "NVO": {
    "name": "Novo Nordisk",
    "type": "Aktie",
    "currency": "USD",
-   "price": 36.076678,
-   "prev": 37.688831
+   "price": 36.007397,
+   "prev": 37.616455
   },
   "ASML.AS": {
    "name": "ASML",
@@ -396,42 +396,42 @@
    "name": "Bitcoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 43888.179688,
+   "price": 43160.390625,
    "prev": 44098.835938
   },
   "ETH-EUR": {
    "name": "Ethereum",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 1452.449951,
+   "price": 1428.670044,
    "prev": 1465.396606
   },
   "SOL-EUR": {
    "name": "Solana",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 56.610001,
+   "price": 55.200001,
    "prev": 56.504646
   },
   "XRP-EUR": {
    "name": "XRP",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.7384,
+   "price": 0.7226,
    "prev": 0.743863
   },
   "ADA-EUR": {
    "name": "Cardano",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.1251,
+   "price": 0.1227,
    "prev": 0.125276
   },
   "DOGE-EUR": {
    "name": "Dogecoin",
    "type": "Krypto",
    "currency": "EUR",
-   "price": 0.04629,
+   "price": 0.04522,
    "prev": 0.047015
   },
   "4GLD.DE": {
@@ -445,43 +445,50 @@
    "name": "Silber (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 40.434184,
-   "prev": 40.605708
+   "price": 40.853284,
+   "prev": 39.988882
   },
   "PL=F": {
    "name": "Platin (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 1237.798332,
-   "prev": 1237.04856
+   "price": 1255.628066,
+   "prev": 1235.889039
   },
   "PA=F": {
    "name": "Palladium (Unze)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 860.722561,
-   "prev": 855.942354
+   "price": 884.047509,
+   "prev": 849.527535
   },
   "CL=F": {
    "name": "Öl WTI (Barrel)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 75.630738,
-   "prev": 76.399323
+   "price": 75.962598,
+   "prev": 76.009376
   },
   "HG=F": {
    "name": "Kupfer (Pfund)",
    "type": "Rohstoff",
    "currency": "USD",
-   "price": 5.108285,
-   "prev": 5.072199
+   "price": 5.140105,
+   "prev": 5.035796
   },
-  "TSM": {
-   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+  "1810.HK": {
+   "name": "Xiaomi Corporation",
+   "type": "EQUITY",
+   "currency": "HKD",
+   "price": 2.8927,
+   "prev": 2.885534
+  },
+  "COST": {
+   "name": "Costco Wholesale Corporation",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 332.797729,
-   "prev": 334.681711
+   "price": 973.874238,
+   "prev": 953.929371
   },
   "SPX.DE": {
    "name": "Space Exploration Technologies Corp.",
@@ -490,89 +497,12 @@
    "price": 141.660004,
    "prev": 140.240005
   },
-  "PRY.MI": {
-   "name": "Prysmian S.p.A.",
+  "1ANT.DE": {
+   "name": "Anthropic PBC",
    "type": "EQUITY",
    "currency": "EUR",
-   "price": 104.449997,
-   "prev": 104.5
-  },
-  "NEX.PA": {
-   "name": "Nexans S.A.",
-   "type": "EQUITY",
-   "currency": "EUR",
-   "price": 103.300003,
-   "prev": 102.300003
-  },
-  "1810.HK": {
-   "name": "Xiaomi Corporation",
-   "type": "EQUITY",
-   "currency": "HKD",
-   "price": 2.898447,
-   "prev": 2.891266
-  },
-  "SPOT": {
-   "name": "Spotify Technology S.A.",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 561.245835,
-   "prev": 545.649207
-  },
-  "VWS.CO": {
-   "name": "Vestas Wind Systems A/S",
-   "type": "EQUITY",
-   "currency": "DKK",
-   "price": 22.112233,
-   "prev": 22.520233
-  },
-  "COST": {
-   "name": "Costco Wholesale Corporation",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 975.748044,
-   "prev": 955.764802
-  },
-  "S92.DE": {
-   "name": "SMA Solar Technology AG",
-   "type": "EQUITY",
-   "currency": "EUR",
-   "price": 55.200001,
-   "prev": 53.0
-  },
-  "RKLB": {
-   "name": "Rocket Lab Corporation",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 56.172388,
-   "prev": 53.191774
-  },
-  "XYL": {
-   "name": "Xylem Inc.",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 88.649834,
-   "prev": 88.752937
-  },
-  "EUNH.DE": {
-   "name": "iShares Core € Govt Bond UCITS ETF EUR (Dist)",
-   "type": "ETF",
-   "currency": "EUR",
-   "price": 107.205002,
-   "prev": 107.660004
-  },
-  "TM": {
-   "name": "Toyota Motor Corporation",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 193.318121,
-   "prev": 189.672025
-  },
-  "NKT.CO": {
-   "name": "NKT A/S",
-   "type": "EQUITY",
-   "currency": "DKK",
-   "price": 103.738879,
-   "prev": 104.340845
+   "price": 133.800003,
+   "prev": 125.620003
   },
   "VIE.PA": {
    "name": "Veolia Environnement SA",
@@ -581,19 +511,68 @@
    "price": 35.860001,
    "prev": 35.619999
   },
-  "GLW": {
-   "name": "Corning Incorporated",
+  "RKLB": {
+   "name": "Rocket Lab Corporation",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 104.621426,
-   "prev": 104.968223
+   "price": 56.064516,
+   "prev": 53.089626
+  },
+  "S92.DE": {
+   "name": "SMA Solar Technology AG",
+   "type": "EQUITY",
+   "currency": "EUR",
+   "price": 55.200001,
+   "prev": 53.0
+  },
+  "AWK": {
+   "name": "American Water Works Company, Inc.",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 143.936032,
+   "prev": 143.674093
+  },
+  "NKT.CO": {
+   "name": "NKT A/S",
+   "type": "EQUITY",
+   "currency": "DKK",
+   "price": 103.737496,
+   "prev": 104.339454
+  },
+  "VWS.CO": {
+   "name": "Vestas Wind Systems A/S",
+   "type": "EQUITY",
+   "currency": "DKK",
+   "price": 22.111939,
+   "prev": 22.519933
+  },
+  "TSM": {
+   "name": "Taiwan Semiconductor Manufacturing Company Limited",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 332.158631,
+   "prev": 334.038995
+  },
+  "ERII": {
+   "name": "Energy Recovery, Inc.",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 6.501725,
+   "prev": 6.557855
   },
   "CRWD": {
    "name": "CrowdStrike Holdings, Inc.",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 239.142716,
-   "prev": 225.983031
+   "price": 238.683472,
+   "prev": 225.549058
+  },
+  "EUNH.DE": {
+   "name": "iShares Core € Govt Bond UCITS ETF EUR (Dist)",
+   "type": "ETF",
+   "currency": "EUR",
+   "price": 107.205002,
+   "prev": 107.660004
   },
   "NESR.DE": {
    "name": "Nestlé S.A.",
@@ -602,56 +581,77 @@
    "price": 91.860001,
    "prev": 90.800003
   },
-  "ERII": {
-   "name": "Energy Recovery, Inc.",
+  "FSLR": {
+   "name": "First Solar, Inc.",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 6.514235,
-   "prev": 6.570473
+   "price": 139.866601,
+   "prev": 138.650463
   },
-  "AWK": {
-   "name": "American Water Works Company, Inc.",
+  "NEX.PA": {
+   "name": "Nexans S.A.",
    "type": "EQUITY",
-   "currency": "USD",
-   "price": 144.212976,
-   "prev": 143.950533
+   "currency": "EUR",
+   "price": 103.300003,
+   "prev": 102.300003
   },
   "ENPH": {
    "name": "Enphase Energy, Inc.",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 20.573735,
-   "prev": 20.198814
-  },
-  "FSLR": {
-   "name": "First Solar, Inc.",
-   "type": "EQUITY",
-   "currency": "USD",
-   "price": 140.135715,
-   "prev": 138.917236
-  },
-  "1ANT.DE": {
-   "name": "Anthropic PBC",
-   "type": "EQUITY",
-   "currency": "EUR",
-   "price": 133.800003,
-   "prev": 125.620003
+   "price": 20.534226,
+   "prev": 20.160024
   },
   "PNR": {
    "name": "Pentair plc",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 60.633938,
-   "prev": 61.290045
+   "price": 60.517498,
+   "prev": 61.172345
+  },
+  "PRY.MI": {
+   "name": "Prysmian S.p.A.",
+   "type": "EQUITY",
+   "currency": "EUR",
+   "price": 104.449997,
+   "prev": 104.5
   },
   "BC94.L": {
    "name": "Samsung Electronics Co., Ltd.",
    "type": "EQUITY",
    "currency": "USD",
-   "price": 3130.581935,
-   "prev": 3216.813534
+   "price": 3124.57003,
+   "prev": 3210.636031
+  },
+  "TM": {
+   "name": "Toyota Motor Corporation",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 192.946877,
+   "prev": 189.307782
+  },
+  "XYL": {
+   "name": "Xylem Inc.",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 88.479593,
+   "prev": 88.582498
+  },
+  "SPOT": {
+   "name": "Spotify Technology S.A.",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 560.16803,
+   "prev": 544.601353
+  },
+  "GLW": {
+   "name": "Corning Incorporated",
+   "type": "EQUITY",
+   "currency": "USD",
+   "price": 104.420514,
+   "prev": 104.766644
   }
  },
- "updated": "2026-12-20 18:29",
+ "updated": "2026-12-21 01:43",
  "errors": []
 }
