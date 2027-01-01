@@ -1,15 +1,15 @@
 {
  "setup": true,
  "start": 10000.0,
- "deposits": 10000.0,
+ "deposits": 10050.0,
  "fee": 1.0,
  "cash": 80.0,
  "created": "2026-12-07",
  "positions": {
   "XYL": {
    "name": "Xylem Inc.",
-   "shares": 4.36415543,
-   "invested": 400.0,
+   "shares": 4.47488964,
+   "invested": 410.0,
    "fees": 1.0
   },
   "VIE.PA": {
@@ -38,8 +38,8 @@
   },
   "PRY.MI": {
    "name": "Prysmian S.p.A.",
-   "shares": 4.30210333,
-   "invested": 450.0,
+   "shares": 4.39689006,
+   "invested": 460.0,
    "fees": 1.0
   },
   "NEX.PA": {
@@ -86,8 +86,8 @@
   },
   "S92.DE": {
    "name": "SMA Solar Technology AG",
-   "shares": 5.87659169,
-   "invested": 300.0,
+   "shares": 5.96892779,
+   "invested": 305.0,
    "fees": 1.0
   },
   "VWS.CO": {
@@ -110,8 +110,8 @@
   },
   "EUNL.DE": {
    "name": "iShares Core MSCI World",
-   "shares": 21.91780822,
-   "invested": 2800.0,
+   "shares": 22.1052356,
+   "invested": 2825.0,
    "fees": 1.0
   },
   "EUNH.DE": {
@@ -358,12 +358,67 @@
    "price": 111.21,
    "fee": 1.0,
    "by": "claude"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "in",
+   "symbol": "",
+   "name": "Sparrate eingezahlt",
+   "eur": 50.0,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "EUNL.DE",
+   "name": "iShares Core MSCI World",
+   "eur": 25.0,
+   "shares": 0.18742738,
+   "price": 133.385,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "PRY.MI",
+   "name": "Prysmian S.p.A.",
+   "eur": 10.0,
+   "shares": 0.09478673,
+   "price": 105.5,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "XYL",
+   "name": "Xylem Inc.",
+   "eur": 10.0,
+   "shares": 0.11073421,
+   "price": 90.3063,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "S92.DE",
+   "name": "SMA Solar Technology AG",
+   "eur": 5.0,
+   "shares": 0.0923361,
+   "price": 54.15,
+   "fee": 0.0,
+   "by": "sparplan"
   }
  ],
  "plan": {
   "rate": 50,
   "day": 1,
-  "next": "2027-01-01",
+  "next": "2027-02-01",
   "alloc": [
    {
     "s": "EUNL.DE",

@@ -1,9 +1,9 @@
 {
  "setup": true,
  "start": 10000,
- "deposits": 10000,
+ "deposits": 10050.0,
  "fee": 1,
- "cash": 25.46,
+ "cash": 75.46,
  "created": "2026-12-04",
  "positions": {
   "1810.HK": {
@@ -331,12 +331,23 @@
    "price": 199.864,
    "fee": 1,
    "by": "seite"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "in",
+   "symbol": "",
+   "name": "Sparrate eingezahlt",
+   "eur": 50.0,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "sparplan"
   }
  ],
  "plan": {
   "rate": 50,
   "day": 1,
   "alloc": [],
-  "next": "2027-01-01"
+  "next": "2027-02-01"
  }
 }

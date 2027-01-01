@@ -1,15 +1,15 @@
 {
  "setup": true,
  "start": 10000.0,
- "deposits": 10000.0,
+ "deposits": 10050.0,
  "fee": 1.0,
  "cash": 79.0,
  "created": "2026-12-07",
  "positions": {
   "EUNL.DE": {
    "name": "iShares Core MSCI World",
-   "shares": 9.3494347,
-   "invested": 1200.0,
+   "shares": 9.42440565,
+   "invested": 1210.0,
    "fees": 1.0
   },
   "IS3N.DE": {
@@ -26,8 +26,8 @@
   },
   "V": {
    "name": "Visa",
-   "shares": 1.49517681,
-   "invested": 600.0,
+   "shares": 1.51947642,
+   "invested": 610.0,
    "fees": 1.0
   },
   "COST": {
@@ -62,8 +62,8 @@
   },
   "NVDA": {
    "name": "Nvidia",
-   "shares": 5.38217232,
-   "invested": 650.0,
+   "shares": 5.49954565,
+   "invested": 665.0,
    "fees": 1.0
   },
   "TSM": {
@@ -80,8 +80,8 @@
   },
   "GOOGL": {
    "name": "Alphabet (Google)",
-   "shares": 1.87336214,
-   "invested": 500.0,
+   "shares": 1.92963874,
+   "invested": 515.0,
    "fees": 1.0
   },
   "RHM.DE": {
@@ -375,12 +375,67 @@
    "price": 111.7,
    "fee": 1.0,
    "by": "claude"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "in",
+   "symbol": "",
+   "name": "Sparrate eingezahlt",
+   "eur": 50.0,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "EUNL.DE",
+   "name": "iShares Core MSCI World",
+   "eur": 10.0,
+   "shares": 0.07497095,
+   "price": 133.385,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "NVDA",
+   "name": "Nvidia",
+   "eur": 15.0,
+   "shares": 0.11737333,
+   "price": 127.7973,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "eur": 15.0,
+   "shares": 0.0562766,
+   "price": 266.5406,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "V",
+   "name": "Visa",
+   "eur": 10.0,
+   "shares": 0.02429961,
+   "price": 411.5292,
+   "fee": 0.0,
+   "by": "sparplan"
   }
  ],
  "plan": {
   "rate": 50,
   "day": 1,
-  "next": "2027-01-01",
+  "next": "2027-02-01",
   "alloc": [
    {
     "s": "EUNL.DE",

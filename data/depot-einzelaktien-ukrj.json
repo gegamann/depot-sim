@@ -1,16 +1,16 @@
 {
  "setup": true,
  "start": 10000,
- "deposits": 10000,
+ "deposits": 10050.0,
  "fee": 1,
- "cash": 0,
+ "cash": 16.0,
  "created": "2026-12-07",
  "positions": {
   "GOOGL": {
    "name": "Alphabet (Google)",
-   "shares": 18.76401747,
-   "invested": 5000,
-   "fees": 1
+   "shares": 18.85781181,
+   "invested": 5025.0,
+   "fees": 1.0
   },
   "PLTR": {
    "name": "Palantir",
@@ -38,9 +38,9 @@
   },
   "AMZN": {
    "name": "Amazon",
-   "shares": 0.13956705,
-   "invested": 32.9,
-   "fees": 1
+   "shares": 0.17473732,
+   "invested": 41.9,
+   "fees": 1.0
   }
  },
  "trades": [
@@ -120,6 +120,39 @@
    "price": 235.729,
    "fee": 1,
    "by": "seite"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "in",
+   "symbol": "",
+   "name": "Sparrate eingezahlt",
+   "eur": 50.0,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "AMZN",
+   "name": "Amazon",
+   "eur": 9.0,
+   "shares": 0.03517027,
+   "price": 255.8979,
+   "fee": 0.0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "eur": 25.0,
+   "shares": 0.09379434,
+   "price": 266.5406,
+   "fee": 0.0,
+   "by": "sparplan"
   }
  ],
  "plan": {
@@ -139,6 +172,6 @@
     "pct": 50
    }
   ],
-  "next": "2027-01-01"
+  "next": "2027-02-01"
  }
 }

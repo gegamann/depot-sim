@@ -1,9 +1,9 @@
 {
  "setup": true,
  "start": 10000,
- "deposits": 10000,
+ "deposits": 10050.0,
  "fee": 1,
- "cash": 0,
+ "cash": 0.0,
  "created": "2026-12-07",
  "positions": {
   "NVDA": {
@@ -11,6 +11,12 @@
    "shares": 83.00618225,
    "invested": 9999,
    "fees": 1
+  },
+  "AMZN": {
+   "name": "Amazon",
+   "shares": 0.1953904,
+   "invested": 50.0,
+   "fees": 0.0
   }
  },
  "trades": [
@@ -35,6 +41,28 @@
    "price": 120.4609,
    "fee": 1,
    "by": "seite"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "in",
+   "symbol": "",
+   "name": "Sparrate eingezahlt",
+   "eur": 50.0,
+   "shares": 0,
+   "price": 0,
+   "fee": 0,
+   "by": "sparplan"
+  },
+  {
+   "date": "2027-01-01 16:52",
+   "side": "buy",
+   "symbol": "AMZN",
+   "name": "Amazon",
+   "eur": 50.0,
+   "shares": 0.1953904,
+   "price": 255.8979,
+   "fee": 0.0,
+   "by": "sparplan"
   }
  ],
  "plan": {
@@ -46,6 +74,6 @@
     "pct": 100
    }
   ],
-  "next": "2027-01-01"
+  "next": "2027-02-01"
  }
 }
